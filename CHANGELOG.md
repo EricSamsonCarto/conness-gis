@@ -4,4 +4,9 @@ Every release of Conness GIS, newest first. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Changed
+
+- MapLibre GL JS from 6.18.0 to 6.19.0.
+- DuckDB-WASM from 1.33.1-dev115.0 to 1.33.1-dev121.0.
+
 ## [1.0.0] - 2026-11-18

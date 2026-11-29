@@ -80,7 +80,7 @@ One thing stops `npm run dev` and `npm run build` before these checks: a project
 
 A widget is a self-contained folder under `app/widgets/`. At build time the shell finds every `app/widgets/*/widget.config.ts` and reads its `manifest`, so adding a folder is enough. There's no central registry to edit.
 
-When you create a new one, you will have to reload th editor UI for it to appear. Sometimes you have to restart the terminal that it's running in entirely for it to show up.
+When you create a new one, you will have to reload the editor UI for it to appear. Sometimes you have to restart the terminal that it's running in entirely for it to show up.
 
 Each manifest lists the surfaces the widget can be placed on:
 

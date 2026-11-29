@@ -8,7 +8,7 @@ The legend turns a layer's symbology into swatches. The logic is in `app/src/cor
 
 ## The swatch model
 
-`legendForLayer(layer)` returns a `LegendSwatch`, or `null` for a layer with neither a `legend` nor symbology. A layer's own `legend` wins (raster layers get square category swatches); otherwise `legendForSymbology(symbology, geometryType)` reads the symbology:
+`legendForLayer(layer)` returns a `LegendSwatch`, or `null` for a layer with neither a `legend` nor symbology. A layer's own `legend` wins (raster layers get square category swatches). Otherwise `legendForSymbology(symbology, geometryType)` reads the symbology:
 
 | Kind | Comes from | Renders |
 |---|---|---|
@@ -37,7 +37,7 @@ An explicit `legend` override always wins: the layer's first, then the `raw` sym
 
 `LegendWidget` keeps layers that are visible, have kit `symbology` or a `legend`, and don't set `hideFromLegend`. Raster layers and Esri layers using the service's own styling have no `symbology`, so they're skipped unless they set `legend`. It then sorts: layers with `raw` symbology or their own `legend` first, then points, lines and polygons, keeping the declared order within each.
 
-The layer's `legend` travels like `hideFromLegend`: copied into `LayerMetadata` by `recordLayer`. PMTiles and `tiles` source layers carry their own (`resolveSpec` in `loaders/vectorTiles.ts`); they don't inherit the archive's, except a lone source layer, which is the layer itself.
+The layer's `legend` travels like `hideFromLegend`: copied into `LayerMetadata` by `recordLayer`. PMTiles and `tiles` source layers carry their own (`resolveSpec` in `loaders/vectorTiles.ts`). They don't inherit the archive's, except a lone source layer, which is the layer itself.
 
 A layer's `symbology.description` (a `raw` field) appears as a muted line under its name in category and gradient legends.
 

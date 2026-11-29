@@ -10,14 +10,14 @@ I got the idea while working with a couple proprietary GIS app builders. I had t
 
 I built this project for myself as a challenge. But more so that I could use it as a utility. I have a lot of ideas for GIS applications that I can now create demos for fairly quickly. If you have ever used some of the commercial "settings-to-GIS-app" products out there, you understand what I was aiming for. No need to name names.
 
-Conness GIS allows you to build an app right in its editor, which runs on your own computer. When you change a project's settings, the app updates live in the editor window, so you can see how the changes you make affect your app. Users can alter an apps layout, change its colors/theme, add their own data, and much more. Everything the editor writes is a set of plain files, so you can also edit them by hand (if you are into that sort of thing). All apps are mobile first, mobile ready, whatever you want to call it. I included guides detailing my full setup and how to deploy and host your created apps. Check it out in the guides section.
+Conness GIS allows you to build an app right in its editor, which runs on your own computer. When you change a project's settings, the app updates live in the editor window, so you can see how the changes you make affect your app. Users can alter an app's layout, change its colors/theme, add their own data, and much more. Everything the editor writes is a set of plain files, so you can also edit them by hand (if you are into that sort of thing). All apps are mobile first, mobile ready, whatever you want to call it. I included guides detailing my full setup and how to deploy and host your created apps. Check it out in the guides section.
 
 ## What's possible in a new project
 
 Creating a new project from the editor UI creates an already completed mapping app:
 
 - You can add your own data. Layers from GeoJSON, [PMTiles](https://protomaps.com/) (vector or raster), tile servers (TileJSON or `{z}/{x}/{y}`), [FlatGeobuf](https://flatgeobuf.org/), [GeoParquet](https://geoparquet.org/) and ArcGIS REST services, each configured as a plain object, all run natively. GeoParquet runs on [DuckDB](../configuration/adding-layers.md#duckdb) in the browser, so files in a projected coordinate system are reprojected automatically, and large files can be drawn as tiles cut on the fly.
-- A layer list, legend, basemap switcher, search, measure, draw, bookmarks and live coordinates widget comes with each app that you can turn on and place. We hope to expand the options for these soon.
+- A layer list, legend, basemap switcher, search, measure, draw, bookmarks and live coordinates widget come with each app that you can turn on and place. We hope to expand the options for these soon.
 - Feature popups, turned on per layer and drawn by templates you control (with built in ones ready to use, or you can make your own within the popups.tsx file shipped with every app.)
 - A phone display button, where the user can play around with how the app will appear on phone devices. Widgets can end up in the top bar or in a bottom bar.
 - Pre-built color themes, but every color can be altered from the settings. Change the `primary` token and most of the app follows.

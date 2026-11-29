@@ -23,14 +23,14 @@ app/src/core/
 
 | Request | What it does |
 |---|---|
-| `GET /` · `POST /` | List the projects; create one from the starter (`{ name }`) |
-| `GET /<id>` · `DELETE /<id>` | One project's summary; move it to `app/projects/_trash/` |
+| `GET /` · `POST /` | List the projects. Create one from the starter (`{ name }`) |
+| `GET /<id>` · `DELETE /<id>` | One project's summary. Move it to `app/projects/_trash/` |
 | `POST /<id>/duplicate` · `/title` · `/rename` | Copy it, change its title, rename its folder |
 | `GET /<id>/files` | Upgrades the project first, then returns the five JSON files as text, a `version` (a hash of them) and `upgraded` (`{ from, to, changes }`, or null) |
 | `POST /<id>/save` | Write the changed files. A different `version` on disk means a hand edit since the editor read them, so it refuses unless `force`. `trash` moves removed layers' data files to `_trash/` |
 | `POST /<id>/preview` · `/saved` | Start the preview or saved app server (below) and return its URL |
 | `GET /<id>/folder/<folder>` | The files in `public/`, `layers/` or `basemap-images/`, with the extensions an upload may have |
-| `POST /<id>/folder/<folder>?name=…` | Upload a file there; the body is the file itself |
+| `POST /<id>/folder/<folder>?name=…` | Upload a file there. The body is the file itself |
 | `POST /import?name=…` | Import a project zip. Refuses a build (an `index.html` and no `settings.json`) and a project from a newer release before writing anything, upgrades after writing, and returns `upgraded` |
 | `POST /<id>/build` | Run `run.mjs build <id>` and stream its output, ending with a result line |
 
@@ -56,7 +56,7 @@ Both endpoints refuse, with a 403, any request another site's page sent (`fromOt
 
 ## The sidebar
 
-`editor/settings/settingsMap.ts` places every setting in a group, section and pop-out. `scripts/settings-map.test.ts` fails when a schema setting has no place or two. Each row's control, description and default come from the Zod schemas (`schemaInfo.ts`, through `schemaNodes.ts`, which follows unions to the variant an item actually uses). Six shared schemas (`popup`, `label`, `symbology`, `legend`, `filters` and `layerListActions`) have an `id` in their `.meta()`, so the generated JSON Schemas write each one once under `definitions` and point to it with `$ref`, which took `layers.schema.json` from 321 KB to 86 KB. `inlineRefs` in `schemaNodes.ts` puts them back in place before the settings panel and the widget blocks (`widgetSections.ts`) read the schema, including the one-item `allOf` that draft-7 wraps around a `$ref` with its own description. A widget's block is built from its `settings.ts` schema; see [Widget settings in the editor](architecture.md#widget-settings-in-the-editor). The draft is checked as it changes (`validate.ts`), and a problem blocks Save, Build and the preview.
+`editor/settings/settingsMap.ts` places every setting in a group, section and pop-out. `scripts/settings-map.test.ts` fails when a schema setting has no place or two. Each row's control, description and default come from the Zod schemas (`schemaInfo.ts`, through `schemaNodes.ts`, which follows unions to the variant an item actually uses). Six shared schemas (`popup`, `label`, `symbology`, `legend`, `filters` and `layerListActions`) have an `id` in their `.meta()`, so the generated JSON Schemas write each one once under `definitions` and point to it with `$ref`, which took `layers.schema.json` from 321 KB to 86 KB. `inlineRefs` in `schemaNodes.ts` puts them back in place before the settings panel and the widget blocks (`widgetSections.ts`) read the schema, including the one-item `allOf` that draft-7 wraps around a `$ref` with its own description. A widget's block is built from its `settings.ts` schema. See [Widget settings in the editor](architecture.md#widget-settings-in-the-editor). The draft is checked as it changes (`validate.ts`), and a problem blocks Save, Build and the preview.
 
 ## Live changes
 

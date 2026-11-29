@@ -16,23 +16,19 @@ site_description = "Build GIS web map apps in a visual editor that keeps your pr
 
 site_author = "Eric Samson"
 
-# Canonical URL — set to the GitHub Pages URL once the repo + Pages are live.
-# (project site → https://<user>.github.io/<repo>/ ; user site → custom domain.)
+# canonical URL, also feeds the sitemap and canonical links
 site_url = "https://conness-gis.com/"
 
 copyright = """
 Copyright &copy; 2026 Eric Samson · Conness GIS · Apache License 2.0
 """
 
-# Repository — drives the header repo link + (with the content.action.* features)
-# per-page edit/view buttons. Update the slug to the real GitHub repo if different.
+# drives the header repo link and the per-page edit/view buttons
 repo_url = "https://github.com/ericsamsoncarto/conness-gis"
 repo_name = "ericsamsoncarto/conness-gis"
 edit_uri = "edit/main/docs/docs/"
 
-# Explicit navigation mirroring the Phase 28 docs structure. Pages referenced
-# here must exist under docs/ — placeholders are created alongside this config
-# and filled in as the docs are written. Keep this in sync as pages land.
+# every page listed here must exist under docs/
 nav = [
   { "Home" = "index.md" },
   { "Getting Started" = [

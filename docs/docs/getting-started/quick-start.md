@@ -30,13 +30,13 @@ I like to create a folder called GIS in my documents or something, then "conness
 
 ![The projects page with no projects yet](../assets/images/starting-page.jpg){ loading=lazy }
 
-The release comes with no projects. The editor opens on your projects page; click **New project** and give it a name, like "Mammoth Lakes". It becomes a folder, `app/projects/mammoth-lakes/`, copied from the starter: every basemap, the standard popups, no layers yet, and the Layer List, Legend and Basemap widgets in the side rail.
+The release comes with no projects. The editor opens on your projects page. Click **New project** and give it a name, like "Mammoth Lakes". It becomes a folder, `app/projects/mammoth-lakes/`, copied from the starter: every basemap, the standard popups, no layers yet, and the Layer List, Legend and Basemap widgets in the side rail.
 
 ## Build your app
 
 Open the project. The editor has your settings on the left and **The Preview Pane**, your app running, on the right:
 
-![The projects page with no projects yet](../assets/images/editor.jpg){ loading=lazy }
+![The editor with settings on the left and The Preview Pane on the right](../assets/images/editor.jpg){ loading=lazy }
 
 1. **Name the thing.** Set the title and logo under Branding, and pick a color preset under App Style.
 2. **Fix the Map View.** Move the map in The Preview Pane, then use **Use current view** for the starting camera, under Map.
@@ -45,7 +45,7 @@ Open the project. The editor has your settings on the left and **The Preview Pan
 
 Most changes show in The Preview Pane as you make them. Some wait for **Refresh Settings**. Nothing is written to your project until you click **Save**. See [The Editor](../editor/projects.md) for the whole tour.
 
-When it's ready, click **Build**. The app to host is saved as a zip in `app/projects/_builds/`, with a backup of the project next to it. You can take the build and move it somewhere else to host, or you can host directly from your version of Conness. See [Build & Backups](../editor/build.md) and [Hosting on Cloudflare](../guides/hosting-on-cloudflare.md)
+When it's ready, click **Build**. The app to host is saved as a zip in `app/projects/_builds/`, with a backup of the project next to it. You can take the build and move it somewhere else to host, or you can host directly from your version of Conness. See [Build & Backups](../editor/build.md) and [Hosting on Cloudflare](../guides/hosting-on-cloudflare.md).
 
 ## Put it on GitHub
 
@@ -81,7 +81,7 @@ Then open each project in the editor, or run `npm run upgrade <project>`, to bri
 
 ## Hey, I hate the UI, but like the idea
 
-No worries, everything the editor does, you can also do by hand. A project is a folder of plain files (`settings.json`, `layers.json` and a few more see [Concepts](concepts.md)), and the [Configuration](../configuration/branding.md) pages document every setting in them. Hover a setting in VS Code to see what it does, its default and a link to its docs.
+No worries, everything the editor does, you can also do by hand. A project is a folder of plain files (`settings.json`, `layers.json` and a few more, see [Concepts](concepts.md)), and the [Configuration](../configuration/branding.md) pages document every setting in them. Hover a setting in VS Code to see what it does, its default and a link to its docs.
 
 ## npm scripts
 
@@ -98,4 +98,4 @@ Run these from inside `app/`. Commands that work on a project take its folder na
 | `npm run typecheck` | Type-check the kit and every project |
 | `npm run lint` | Run ESLint |
 
-Checkout [Concepts](concepts.md) if interested in seeing it all work together, but honestly, the above is enough to just get started with.
+Check out [Concepts](concepts.md) if interested in seeing it all work together, but honestly, the above is enough to just get started with.

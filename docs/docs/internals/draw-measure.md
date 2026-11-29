@@ -23,13 +23,13 @@ Draw is created with `displayControlsDefault: false` (the widgets have their own
 The same module holds everything else the two controllers share, so they look and behave the same:
 
 - Draw fires its events (`draw.create`, `draw.update`, `draw.delete`, `draw.selectionchange`, `draw.render`) on the map, but MapLibre 6 types only its own event names, so the controllers subscribe through `drawEvents(map)`, a typed view of the same `on` / `off` / `once`.
-- Draw renders every style twice, as `<id>.cold` and `<id>.hot`; `drawLayerIds(map, styles)` lists those layers, and the controllers' hover checks pass them to `queryRenderedFeatures`, so moving the mouse never searches the basemap.
+- Draw renders every style twice, as `<id>.cold` and `<id>.hot`. `drawLayerIds(map, styles)` lists those layers, and the controllers' hover checks pass them to `queryRenderedFeatures`, so moving the mouse never searches the basemap.
 - `setDrawVertexColor` colors the vertex handles, which can't follow the feature color through the style array because Draw strips `user_*` properties off vertex points.
 - `setDrawHover`, `repaintDraw` and `featuresWithMeta` (below), `HOVER_COLOR` (the amber both style arrays use for a hovered feature), the swap helpers (see [Swapping without a blink](#swapping-without-a-blink)) and `DraftFeature` (see [Drawing a line or polygon](#drawing-a-line-or-polygon)).
 
 ## Per-feature color with `setFeatureProperty`
 
-Both widgets give each feature a color. Measure cycles through a palette; draw starts from a palette and lets the user change it. The color is stored on the Draw feature with `setFeatureProperty(id, 'color', …)`, so it's included in `draw.getAll()` and the style array reads it as `user_color`.
+Both widgets give each feature a color. Measure cycles through a palette. Draw starts from a palette and lets the user change it. The color is stored on the Draw feature with `setFeatureProperty(id, 'color', …)`, so it's included in `draw.getAll()` and the style array reads it as `user_color`.
 
 `setFeatureProperty` doesn't repaint on its own, since Draw only re-renders on its own events. After changing a property, the controller calls `repaintDraw(draw)`, which sets the current FeatureCollection again (`draw.set(draw.getAll())`) to force a render without losing the selection or mode. List-row hover works the same way: `setDrawHover(draw, from, to)` moves a `user_hover` property and repaints.
 
@@ -51,7 +51,7 @@ Nothing to do. A switch swaps only the basemap's layers, so Draw's layers, the c
 Opening and closing swaps the same shapes between Draw's layers and the kept overlay. GeoJSON only reaches the screen after a trip through MapLibre's worker, so removing the old layers at once would leave a few blank frames. Both swaps add the new layers first and remove the old ones in `onSourcesLoaded(map, sourceIds, fn)` (`core/map/persistentOverlay.ts`), which runs `fn` once those sources have drawn (with a 1 s fallback, since a hidden source may never report loaded):
 
 - **Close:** the overlay is drawn, then Draw (and Measure's live label layer) comes off once the overlay's sources have loaded.
-- **Open:** Draw is added and the session restored; the overlay comes off once Draw has rendered (`draw.render`) and its `mapbox-gl-draw-cold` source (plus Measure's label source) has loaded. With nothing to restore, the overlay comes off at once.
+- **Open:** Draw is added and the session restored. The overlay comes off once Draw has rendered (`draw.render`) and its `mapbox-gl-draw-cold` source (plus Measure's label source) has loaded. With nothing to restore, the overlay comes off at once.
 
 `core/map/mapboxDraw.ts` keeps the swap still in progress in one module-level `pendingSwap`, shared by both widgets: `swapOverlayIn` sets it on close and `swapOverlayOut` on open. `addMapboxDraw` and each controller's `destroy` call `finishPendingSwap()` first, which finishes it at once. Draw's sources have fixed ids, so this keeps a second Draw off the map, also when the user goes straight from Draw to Measure (the old widget's Draw is removed before the new one is added), and leaves no stale overlay. `unbind()` and the cursor cleanup run immediately on close, so the tool stops responding even while Draw is still on the map.
 
@@ -67,7 +67,7 @@ After each refresh the controller moves the label layer back to the top (`moveLa
 
 ## Freehand (measure)
 
-Draw has no freehand mode, so the controller handles it. On mousedown (or touchstart) with a freehand tool selected, it streams cursor positions into a dashed draft source; on mouseup (or touchend) it hands the finished shape to Draw as a normal editable feature. A finger drag fires only touch events, so both are bound to the same handlers. `dragPan` and `doubleClickZoom` are turned off while a freehand tool is selected, and turned back on through `setTool(null)` when it finishes. Setting `tool = null` directly would skip that and leave the map unable to pan.
+Draw has no freehand mode, so the controller handles it. On mousedown (or touchstart) with a freehand tool selected, it streams cursor positions into a dashed draft source. On mouseup (or touchend) it hands the finished shape to Draw as a normal editable feature. A finger drag fires only touch events, so both are bound to the same handlers. `dragPan` and `doubleClickZoom` are turned off while a freehand tool is selected, and turned back on through `setTool(null)` when it finishes. Setting `tool = null` directly would skip that and leave the map unable to pan.
 
 Turning `dragPan` off also makes MapLibre switch the canvas to `touch-action: pan-x pan-y`, so on a phone a finger drag would scroll the page or pull to refresh. While a freehand tool is selected, the controller adds a `measure-freehand` class to the map container, and `measure.css` sets `touch-action: none` on the canvas under it.
 
@@ -75,7 +75,7 @@ Turning `dragPan` off also makes MapLibre switch the canvas to `touch-action: pa
 
 `DraftFeature` (`core/map/mapboxDraw.ts`) handles the shape being drawn, in both widgets. On each `draw.render` while a tool is out, `update(meta, nextColor)` finds the draft (the newest feature Draw has that isn't in the controller's metadata yet) and:
 
-- gives it its palette color from the first click, so it isn't the style's blue fallback, and colors its vertex handles to match;
+- gives it its palette color from the first click, so it isn't the style's blue fallback, and colors its vertex handles to match.
 - dots every placed vertex in its own source (`draw-draft-vertices` / `measure-draft-vertices`), since Draw only shows the newest one. Draw's draft ends with the point under the cursor, and a polygon then closes back to its first vertex, so those trailing points are left out.
 
 `clear()` empties it when a shape finishes or the tool changes, and `remove()` takes its layer off on close.
@@ -98,4 +98,4 @@ The draw widget adds a "Drawings" row to the layer list. While drawings exist, i
 
 With the widget closed, the drawings stay on the map the same way as Measure's overlay. When it's drawn on close, the layer takes its visibility and opacity from the store, so hiding Drawings in the layer list carries over.
 
-Saved sets and downloads are built on top. Saved sets use the shared `@/ui/useSavedItems` hook, the same one Bookmarks uses. `exportDrawings()` returns a copy of the drawings, so a saved set only changes when the user saves or overwrites it. Download opens `@/ui/ChoiceDialog` with the formats from `allowedExportFormats` (`core/export/download.ts`, which also holds `EXPORT_FORMATS`, the list the layer list's Export Data shares). `lib/exportGeoJSON.ts` builds the FeatureCollection, with just `id` (renumbered 1..n), `name` and `shape_type` per feature; GeoParquet is that collection through `core/export/writeGeoParquet.ts` (hyparquet-writer, imported on first use, typed columns plus GeoParquet `geo` metadata). `lib/exportKML.ts` writes KML with each drawing's own style, using the shared helpers in `core/export/writeKML.ts` (color conversion to KML's `aabbggrr`, geometry, escaping). `core/export/download.ts`'s `downloadFile` saves the result. Saved sets are stored per app, using [`branding.appId`](theme-storage.md#storage-corestoragekeyts).
+Saved sets and downloads are built on top. Saved sets use the shared `@/ui/useSavedItems` hook, the same one Bookmarks uses. `exportDrawings()` returns a copy of the drawings, so a saved set only changes when the user saves or overwrites it. Download opens `@/ui/ChoiceDialog` with the formats from `allowedExportFormats` (`core/export/download.ts`, which also holds `EXPORT_FORMATS`, the list the layer list's Export Data shares). `lib/exportGeoJSON.ts` builds the FeatureCollection, with just `id` (renumbered 1..n), `name` and `shape_type` per feature. GeoParquet is that collection through `core/export/writeGeoParquet.ts` (hyparquet-writer, imported on first use, typed columns plus GeoParquet `geo` metadata). `lib/exportKML.ts` writes KML with each drawing's own style, using the shared helpers in `core/export/writeKML.ts` (color conversion to KML's `aabbggrr`, geometry, escaping). `core/export/download.ts`'s `downloadFile` saves the result. Saved sets are stored per app, using [`branding.appId`](theme-storage.md#storage-corestoragekeyts).
