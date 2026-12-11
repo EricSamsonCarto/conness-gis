@@ -176,7 +176,7 @@ app/projects/_*/
 CLAUDE.md
 
 # plans: kept local only, never in the repo
-/plans/
+/plans
 
 # local only, not shipped
 convert-data-python/
