@@ -4,6 +4,10 @@ Every release of Conness GIS, newest first. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- `ui.popups.clickTolerance`, and `clickTolerance` on a layer's `popup`: how many px from a feature a click still opens its popup, so thin lines and small points are easier to hit. It's `0` by default, so nothing changes unless you set it.
+
 ### Changed
 
 - MapLibre GL JS from 6.18.0 to 6.19.0.

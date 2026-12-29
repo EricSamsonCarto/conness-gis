@@ -7,6 +7,7 @@ import type {
 
 const SHELL_DEFAULT_TRIGGER: PopupTrigger = 'click'
 const SHELL_DEFAULT_DISPLAY_TYPE = 'standard'
+const SHELL_DEFAULT_CLICK_TOLERANCE = 0
 const SHELL_DEFAULT_ZOOM_TO_FEATURE = true
 const SHELL_DEFAULT_COPY_COORDINATES = false
 const SHELL_DEFAULT_VIEW_IN_GOOGLE_MAPS = false
@@ -26,6 +27,8 @@ export function resolvePopup(
   const displayType =
     layerPopup?.displayType ?? uiPopups?.displayType ?? SHELL_DEFAULT_DISPLAY_TYPE
   const position = layerPopup?.position ?? uiPopups?.position ?? 'bottom-left'
+  const clickTolerance =
+    layerPopup?.clickTolerance ?? uiPopups?.clickTolerance ?? SHELL_DEFAULT_CLICK_TOLERANCE
   const zoomToFeature =
     layerPopup?.zoomToFeature ?? uiPopups?.zoomToFeature ?? SHELL_DEFAULT_ZOOM_TO_FEATURE
   const copyCoordinates =
@@ -44,6 +47,7 @@ export function resolvePopup(
     fields: layerPopup?.fields ?? null,
     header: layerPopup?.header,
     group: layer.group,
+    clickTolerance,
     zoomToFeature,
     copyCoordinates,
     viewInGoogleMaps,

@@ -38,6 +38,7 @@ On a [PMTiles](adding-layers.md#pmtiles) layer that draws several source layers,
 | `draggable` | `boolean` | `true` | Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows) |
 | `resizable` | `boolean` | `false` | Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `"height": "auto"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet |
 | `closeOnMapClick` | `boolean` | `true` | Clicking empty map closes a click popup. Set `false` for popups that only close with X, Escape or another feature |
+| `clickTolerance` | `number` | `0` | How far from a feature, in px, a click still opens its popup. `0` needs the click to land on the feature's own pixels. See [Click tolerance](#click-tolerance). Click popups only |
 | `highlight` | `boolean` | `true` | Outline the feature whose popup is open (see [Highlight](#highlight)) |
 | `zoomToFeature` | `boolean` | `true` | A button that zooms to the feature (points fly to a fixed zoom) |
 | `copyCoordinates` | `boolean` | `false` | A button that copies the feature's coordinates |
@@ -53,6 +54,16 @@ On a [PMTiles](adding-layers.md#pmtiles) layer that draws several source layers,
 ### Next to the feature
 
 With `"position": "feature"`, the popup opens above the feature (below it when there's no room), stays inside the map, and follows the map as it pans and zooms. A small arrow on its edge points at the feature: at a point itself, at the nearest spot on a line, and at the clicked spot inside a polygon. Paging through stacked features moves it to each one. Once a user drags or resizes the popup, it stays where they put it and the arrow goes away.
+
+### Click tolerance { #click-tolerance }
+
+A click opens a popup only when it lands on a pixel the feature is drawn on. Thin lines and small points are hard to hit that way, most of all with a finger. `clickTolerance` widens the target: with `"clickTolerance": 10`, a click within 10 px of a feature opens its popup.
+
+```json
+"popups": { "clickTolerance": 10 }
+```
+
+It's `0` by default, which keeps today's behavior. Around 8 to 12 suits lines and points on a phone. A layer can set its own under `popup`, so a thin trail layer can be forgiving while a polygon layer stays exact. The feature under the click always comes first in the popup's pager, then the ones that are only nearby. Hover popups and the pointer cursor still use the exact pixel.
 
 ### Highlight { #highlight }
 
@@ -92,6 +103,7 @@ Add a `popup` block to a layer to turn its popups on.
 | `title` | `string` | none | Column whose value is the popup's title |
 | `fields` | object of `"column": "Label"` | all fields | Which columns to show, and their labels |
 | `displayType` | `string` | from `ui.popups` | Template name from `popups.tsx` |
+| `clickTolerance` | `number` | from `ui.popups` | Overrides the global click tolerance |
 | `highlight` | `boolean` | from `ui.popups` | Overrides the global highlight |
 | `zoomToFeature` | `boolean` | from `ui.popups` | Overrides the global zoom-to-feature button |
 | `copyCoordinates` | `boolean` | from `ui.popups` | Overrides the global copy-coordinates button |

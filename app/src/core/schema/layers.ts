@@ -37,6 +37,10 @@ export const popupConfigSchema = z
         .string()
         .optional()
         .meta({ description: "Template name from the project's `popups.tsx`.", defaultText: 'ui.popups.displayType' }),
+      clickTolerance: z.number().min(0).max(50).optional().meta({
+        description: 'How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself.',
+        defaultText: 'ui.popups.clickTolerance',
+      }),
       zoomToFeature: z
         .boolean()
         .optional()
