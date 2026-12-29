@@ -1,0 +1,47 @@
+# weekly, or by hand from the Actions tab. Overture removes old releases, so the demo's Overture places
+# layer stops loading when its release goes. This moves it to the newest release and opens a PR when
+# the URL changed. It also fails the run (GitHub emails you) when any remote data file the demo loads
+# stops answering with CORS. The PR needs Settings > Actions > General > "Allow GitHub Actions to
+# create and approve pull requests". The code is app/scripts/demo-urls.ts
+name: Demo URLs
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  demo-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Move to the newest Overture release and check the demo's data URLs
+        id: check
+        run: node app/scripts/demo-urls.ts --update
+
+      # also after a failed check, so a new release still gets its PR
+      - name: Open a PR when the Overture release changed
+        if: always() && steps.check.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          release=$(grep -o 'tiles/[0-9-]*\.[0-9]*/places' app/projects/demo/layers.json | cut -d/ -f2)
+          branch="demo-overture-$release"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Demo: Overture places $release"
+          git push --force origin "$branch"
+          gh pr create --head "$branch" --title "Demo: Overture places $release" \
+            --body "The demo's Overture places layer moves to release $release, since Overture removes old ones. Opened by the Demo URLs workflow. Its CI doesn't start by itself: run CI from the Actions tab if you want it before merging." \
+            || echo "A PR for $branch is already open"
