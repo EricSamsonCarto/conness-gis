@@ -33,6 +33,7 @@ The `map` block in your project's `settings.json` sets the starting view, camera
 | `globe` | object | none | Globe projection, starry background and auto-spin (see below) |
 | `onlyVisibleOnLoad` | `boolean` | `false` | Load only layers visible at startup; hidden data layers load when first turned on (see [below](#load-only-visible-layers)) |
 | `scrollZoom` | `boolean` | `true` | Zoom with the mouse wheel or trackpad scroll (see [below](#scroll-zoom)) |
+| `urlPosition` | `boolean` | `false` | Keep the map's position in the page's URL, so a shared link opens on the same view (see [below](#url-position)) |
 
 !!! note "Camera limits vs. layer zoom range"
     `map.minZoom` and `map.maxZoom` limit the camera (how far the user can zoom the whole map). A layer's own `minZoom` and `maxZoom` set the zooms at which that layer draws (see [Adding Layers](adding-layers.md)).
@@ -59,6 +60,17 @@ A camera held to the San Francisco Bay Area:
 ## Scroll zoom { #scroll-zoom }
 
 `"scrollZoom": false` stops the mouse wheel and trackpad scroll from zooming the map, which helps when the map is embedded in a longer page that people scroll past. The zoom buttons, double-click and keyboard still zoom, and pinch zoom on touch screens isn't affected.
+
+## Position in the URL { #url-position }
+
+Set `"urlPosition": true` in `map` and the page's URL follows the map: `https://example.com/#12.5/37.98/-119.3`, which is zoom, latitude and longitude. A rotated or tilted view adds bearing and pitch at the end (`#12.5/37.98/-119.3/-155.2/60`). Copy the address bar and anyone who opens it lands on the same view.
+
+- **The URL wins on load.** A valid position in the URL replaces `center`, `zoom`, `bearing` and `pitch`. Without one, or with anything else in the hash (`#about`), the app starts from the settings. Camera limits still apply, so a link outside `maxBounds` or past `maxZoom` is held to them.
+- **It updates when the camera stops**, not while it moves, and it replaces the current history entry, so Back doesn't step through every pan. Bookmarks, search results and zoom-to-feature move the camera, so they update it too.
+- **Editing the hash** and pressing Enter moves the map there without a reload.
+- **Only the camera is saved.** Visible layers, the basemap, globe on or off, filters and open popups aren't in the URL.
+- **With a globe spin**, the spin doesn't rewrite the URL while it turns, and a page opened from a link with a position starts with the spin paused, so the view doesn't drift away from what was shared. The play button starts it.
+- **It takes over the page's hash.** Don't turn it on when the page uses the hash for anything else. The editor's Preview Pane ignores it.
 
 ## Load only visible layers { #load-only-visible-layers }
 
