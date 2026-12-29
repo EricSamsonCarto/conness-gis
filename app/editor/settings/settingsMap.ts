@@ -335,7 +335,10 @@ export const SETTINGS_MAP: Group[] = [
           adv('map.globe.starsZoomCutoff', { dependsOn: { path: 'settings:map.globe.stars' } }),
         ],
       },
-      { name: 'Navigation', settings: [s('map.scrollZoom', { label: 'Scroll to zoom' })] },
+      {
+        name: 'Navigation',
+        settings: [s('map.scrollZoom', { label: 'Scroll to zoom' }), s('map.urlPosition', { label: 'Position in URL' })],
+      },
     ],
   },
   {

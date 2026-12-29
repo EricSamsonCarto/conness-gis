@@ -9,6 +9,8 @@ import { useStore } from '../store'
 // reload, which should start at the configured camera
 const preview = new URLSearchParams(location.search).get('conness-preview')
 const active = import.meta.env.DEV && preview !== null
+// the editor's Preview Pane, which keeps its own camera
+export const inEditorPreview = active
 const PREFIX = 'conness-preview:'
 const KEY = `${PREFIX}camera:${preview}`
 const STATE_KEY = `${PREFIX}state:${preview}`

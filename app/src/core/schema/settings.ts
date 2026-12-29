@@ -96,6 +96,12 @@ export const mapInitialViewSchema = z
         "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.",
       default: false,
     }),
+    urlPosition: z.boolean().optional().meta({
+      description:
+        "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
+      default: false,
+      see: `${CAMERA_DOCS}#url-position`,
+    }),
     scrollZoom: z.boolean().optional().meta({
       description: 'Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn\'t affected.',
       default: true,

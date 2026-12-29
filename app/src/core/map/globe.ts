@@ -18,10 +18,20 @@ export function applyGlobe(map: MapLibreMap, config: GlobeConfig): void {
 
 const RESUME_DELAY_MS = 500
 
+// true while the spin itself moves the camera, so listeners can tell it from a user
+let spinMove = false
+export const isSpinMove = () => spinMove
+
+interface SpinOptions {
+  // start with the spin paused, the play button still turns it on
+  paused?: boolean
+}
+
 // spins center longitude, not bearing (which would tilt north)
 export function startGlobeSpin(
   map: MapLibreMap,
   config: GlobeConfig,
+  { paused = false }: SpinOptions = {},
 ): () => void {
   const noop = () => {}
   // setProjection's type lags a frame, so trust config.enabled too
@@ -41,7 +51,7 @@ export function startGlobeSpin(
   // true during our own setCenter, so onMoveStart can ignore it
   let spinning = false
   // reduced motion starts paused, so the play button can still spin it
-  useStore.getState().setSpinPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useStore.getState().setSpinPaused(paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   const frame = (ts: number) => {
     if (disposed) return
@@ -54,8 +64,13 @@ export function startGlobeSpin(
       if (lng > 180) lng -= 360
       else if (lng < -180) lng += 360
       spinning = true
-      map.setCenter([lng, center.lat])
-      spinning = false
+      spinMove = true
+      try {
+        map.setCenter([lng, center.lat])
+      } finally {
+        spinning = false
+        spinMove = false
+      }
     }
     // track ts only while turning, so resume doesn't jump
     lastTs = turning ? ts : null

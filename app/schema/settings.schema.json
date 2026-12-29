@@ -789,6 +789,12 @@
           "type": "boolean",
           "markdownDescription": "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.\n\nDefault: `false`"
         },
+        "urlPosition": {
+          "description": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
+          "default": false,
+          "type": "boolean",
+          "markdownDescription": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.\n\nDefault: `false`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#url-position)"
+        },
         "scrollZoom": {
           "description": "Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn't affected.",
           "default": true,

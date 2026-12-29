@@ -12,14 +12,15 @@ import { getDuckDB, usesDuckDB } from '@/core/duckdb/engine'
 import { registerLayers } from '@/core/layers/registerLayers'
 import { registerPopupHandlers } from '@/core/popups/popupHandlers'
 import { registerHighlight } from '@/core/popups/highlight'
-import { applyGlobe, startGlobeSpin } from '@/core/map/globe'
+import { applyGlobe, isSpinMove, startGlobeSpin } from '@/core/map/globe'
+import { readUrlView, startUrlPosition } from '@/core/map/urlPosition'
 import { applyElevation } from '@/core/map/elevation'
 import { startGlobeAtmosphere } from '@/core/map/globeAtmosphere'
 import { applyTerrain } from '@/core/map/terrain'
 import { mapBackgroundColor, selectBasemap, withoutBasemapProjection } from '@/core/map/basemapSwitch'
 import { recordBootBasemap } from '@/core/map/basemapLayers'
 import { registerMapControls, replaceMapControls } from './mapControls'
-import { connectPreview, keepPreviewState, restorePreviewCamera, restorePreviewState, trackPreviewCamera } from '@/core/preview/previewCamera'
+import { connectPreview, inEditorPreview, keepPreviewState, restorePreviewCamera, restorePreviewState, trackPreviewCamera } from '@/core/preview/previewCamera'
 
 // bundlers can't resolve MapLibre 6's worker from import.meta.url
 maplibregl.setWorkerUrl(workerUrl)
@@ -27,6 +28,11 @@ maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile)
 maplibregl.addProtocol('duckdb', duckdbTileProtocol)
 // starts the large WASM download with the map, not at the first layer
 if (settings.layers.some(usesDuckDB)) getDuckDB().catch(() => {})
+
+// the editor's preview keeps its own camera, so the URL isn't used there
+const urlPosition = Boolean(settings.map.urlPosition) && !inEditorPreview
+// read once at load: a shared link opens on this view, and the globe doesn't spin away from it
+const urlView = urlPosition ? readUrlView() : null
 
 // MapLibre's 0–22 lets users zoom out to a speck
 const DEFAULT_MIN_ZOOM = 1.5
@@ -64,9 +70,11 @@ export function MapView() {
     if (maxBounds !== undefined) options.maxBounds = maxBounds
     options.scrollZoom = scrollZoom ?? true
     restorePreviewCamera(options)
+    if (urlView) Object.assign(options, urlView)
 
     const map = new maplibregl.Map(options)
     trackPreviewCamera(map)
+    const stopUrlPosition = urlPosition ? startUrlPosition(map, isSpinMove) : () => {}
     const disconnectPreview = connectPreview(map)
     const forgetPreviewState = keepPreviewState(map)
     map.setStyle(style, withoutBasemapProjection)
@@ -81,6 +89,7 @@ export function MapView() {
     })
 
     return () => {
+      stopUrlPosition()
       disconnectPreview()
       forgetPreviewState()
       setMapReady(false)
@@ -159,7 +168,7 @@ export function MapView() {
     const globe = settings.map.globe
     if (!globe) return
     applyGlobe(map, globe)
-    const stopSpin = startGlobeSpin(map, globe)
+    const stopSpin = startGlobeSpin(map, globe, { paused: urlView !== null })
     return () => {
       stopSpin()
       // a globe the settings forced goes with them (the map may be gone already)
