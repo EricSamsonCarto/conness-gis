@@ -1,5 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DEVICES, type Device } from './devices'
+
+// the map's control icons can paint blank on the pane's first load after npm start
+const RELOADED_KEY = 'conness:preview-reloaded'
 
 export function PreviewCanvas({
   src,
@@ -20,6 +23,8 @@ export function PreviewCanvas({
   const area = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const { width, height } = DEVICES[device]
+  // a new key remounts the iframe, which reloads only the pane
+  const [loadId, setLoadId] = useState(0)
 
   useEffect(() => {
     const el = area.current
@@ -43,6 +48,22 @@ export function PreviewCanvas({
     return () => window.removeEventListener('message', onMessage)
   }, [mapZoom])
 
+  // once per tab, the first time the pane says it's ready
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || e.data?.type !== 'conness:ready') return
+      try {
+        if (sessionStorage.getItem(RELOADED_KEY)) return
+        sessionStorage.setItem(RELOADED_KEY, '1')
+      } catch {
+        return
+      }
+      setLoadId((n) => n + 1)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   return (
     // grid and auto margins center a small canvas, a large one scrolls
     <div ref={area} className="grid size-full overflow-auto bg-granite p-10">
@@ -53,6 +74,7 @@ export function PreviewCanvas({
           style={{ width: Math.floor(width * scale), height: Math.floor(height * scale), borderRadius: 6 }}
         >
           <iframe
+            key={loadId}
             ref={frame}
             title="The Preview Pane"
             src={src}
