@@ -1401,6 +1401,13 @@
               "type": "string",
               "markdownDescription": "Template name from the project's `popups.tsx`.\n\nDefault: ui.popups.displayType"
             },
+            "clickTolerance": {
+              "description": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 50,
+              "markdownDescription": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself.\n\nDefault: ui.popups.clickTolerance"
+            },
             "zoomToFeature": {
               "description": "Zoom-to-feature button.",
               "type": "boolean",

@@ -425,6 +425,7 @@ export const SETTINGS_MAP: Group[] = [
                   s('ui.popups.trigger'),
                   s('ui.popups.position'),
                   s('ui.popups.highlight'),
+                  s('ui.popups.clickTolerance', { label: 'Click tolerance' }),
                   s('ui.popups.zoomToFeature'),
                   s('ui.popups.copyCoordinates'),
                   s('ui.popups.viewInGoogleMaps'),

@@ -227,6 +227,11 @@ export const popupUiSchema = z
       .boolean()
       .optional()
       .meta({ description: 'Close a click popup when the user clicks empty map.', default: true }),
+    clickTolerance: z.number().min(0).max(50).optional().meta({
+      description:
+        'How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.',
+      default: 0,
+    }),
     zoomToFeature: z.boolean().optional().meta({ description: 'Zoom-to-feature button.', default: true }),
     highlight: z.boolean().optional().meta({
       description: 'Outline the feature whose popup is open, in the theme\'s `featureHighlight` color.',

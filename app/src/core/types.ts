@@ -124,6 +124,8 @@ export interface ResolvedPopupConfig {
   // {layerName}, {group} or {column} template, undefined is the layer name
   header?: string
   group?: string
+  // px around a click that still counts as a hit, 0 is the exact pixel
+  clickTolerance: number
   zoomToFeature: boolean
   copyCoordinates: boolean
   viewInGoogleMaps: boolean

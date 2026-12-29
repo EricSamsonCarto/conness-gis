@@ -28,7 +28,7 @@ When it registers, it:
 The click handler:
 
 - Does nothing while any widget holds the map-click lock (`mapClickOwners` isn't empty), because that widget owns the click. Widgets claim it with `useMapClickLock` while a tool is out or a feature is being edited (Draw, Measure, and Coordinates while it waits for a pin). A claim is released a tick late, so the click that finishes a drawing doesn't open a popup.
-- Queries every click-enabled sublayer at the point and removes duplicates by `(layerId, feature id || stringified props)`, since `queryRenderedFeatures` can return the same polygon once per tile it crosses.
+- Queries every click-enabled sublayer at the point, then each layer's `clickTolerance` as a box of that many px around the click (`queryClick` in `clickQuery.ts`, layers with the same tolerance sharing one query), so exact hits come first. It removes duplicates by `(layerId, feature id || stringified props)`, since `queryRenderedFeatures` can return the same polygon once per tile it crosses.
 - Writes the features to the store with trigger `'click'`.
 - Closes a click popup when the click hits no feature, unless `ui.popups.closeOnMapClick` is `false`.
 

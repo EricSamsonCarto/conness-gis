@@ -11,6 +11,7 @@ import type {
   ResolvedPopupConfig,
   SelectedPopupFeature,
 } from '../types'
+import { queryClick } from './clickQuery'
 import { resolvePopup } from './resolvePopup'
 
 interface PopupEntry {
@@ -123,14 +124,15 @@ export function registerPopupHandlers(
       // a widget owns map clicks (useMapClickLock)
       if (useStore.getState().mapClickOwners.length > 0) return
 
-      const clickSublayers = clickEntries
-        .flatMap((entry) => entry.sublayerIds)
-        .filter((id) => map.getLayer(id))
-      if (clickSublayers.length === 0) return
-
-      const features = map.queryRenderedFeatures(e.point, {
-        layers: clickSublayers,
-      })
+      const features = queryClick(
+        map,
+        e.point,
+        clickEntries.map((entry) => ({
+          sublayerIds: entry.sublayerIds,
+          clickTolerance: entry.resolved.clickTolerance,
+        })),
+      )
+      if (!features) return
 
       if (features.length === 0) {
         if (uiPopups?.closeOnMapClick ?? true) {

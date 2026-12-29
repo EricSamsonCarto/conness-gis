@@ -1032,6 +1032,7 @@ function PopupScreen({ param }: { param: string }) {
               fold('trigger', 'Opens on'),
               fold('position', 'Position'),
               fold('highlight', 'Highlight'),
+              fold('clickTolerance', 'Click tolerance'),
               fold('zoomToFeature', 'Zoom to feature'),
               fold('copyCoordinates', 'Copy coordinates'),
               fold('viewInGoogleMaps', 'View in Google Maps'),

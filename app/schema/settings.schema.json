@@ -395,6 +395,14 @@
               "type": "boolean",
               "markdownDescription": "Close a click popup when the user clicks empty map.\n\nDefault: `true`"
             },
+            "clickTolerance": {
+              "description": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.",
+              "default": 0,
+              "type": "number",
+              "minimum": 0,
+              "maximum": 50,
+              "markdownDescription": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.\n\nDefault: `0`"
+            },
             "zoomToFeature": {
               "description": "Zoom-to-feature button.",
               "default": true,
