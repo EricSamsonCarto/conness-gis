@@ -64,7 +64,7 @@ export function SettingsSearch() {
   const optionId = (i: number) => `settings-search-${i}`
 
   return (
-    <div ref={root} className="relative col-span-2">
+    <div ref={root} className="relative col-span-4">
       <input
         ref={input}
         type="search"

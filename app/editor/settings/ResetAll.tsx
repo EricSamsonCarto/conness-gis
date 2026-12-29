@@ -42,19 +42,24 @@ export function ResetAll() {
       const value = valueAt(files, `settings:${path}`)
       return value === undefined ? [] : [[path, structuredClone(value)] as const]
     })
-    edit('settings', (json) => {
-      replaceWith(json, TEMPLATE_SETTINGS)
-      for (const [path, value] of kept) setAt(json, path, value)
-    })
-    edit('theme', (json) => replaceWith(json, TEMPLATE_THEME))
-    edit('basemaps', (json) => replaceWith(json, TEMPLATE_BASEMAPS))
+    // one key, so the three files are one Undo step
+    edit(
+      'settings',
+      (json) => {
+        replaceWith(json, TEMPLATE_SETTINGS)
+        for (const [path, value] of kept) setAt(json, path, value)
+      },
+      'reset-all',
+    )
+    edit('theme', (json) => replaceWith(json, TEMPLATE_THEME), 'reset-all')
+    edit('basemaps', (json) => replaceWith(json, TEMPLATE_BASEMAPS), 'reset-all')
     refreshSoon()
     closePanel()
     setConfirming(false)
   }
 
   return (
-    <details className="group/danger col-span-2">
+    <details className="group/danger col-span-4">
       <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-[11px] font-medium text-problem hover:text-white">
         <Chevron className="size-3.5 group-open/danger:rotate-90" />
         Danger

@@ -6,6 +6,7 @@ Every release of Conness GIS, newest first. The format follows [Keep a Changelog
 
 ### Added
 
+- Undo and Redo in the editor, beside Preview Changes and on Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z (Ctrl+Y). It steps back through the last 30 changes. Quick edits to one setting, like a word typed or a slider dragged, are one step, and Reset all is one step. A text field keeps the browser's own undo while you type in it. Uploaded files stay in the project when you undo the setting that uses them.
 - `map.urlPosition`: keeps the map's zoom, center, bearing and pitch in the page's URL, so a shared link opens on the same view. Off by default.
 - `ui.popups.clickTolerance`, and `clickTolerance` on a layer's `popup`: how many px from a feature a click still opens its popup, so thin lines and small points are easier to hit. It's `0` by default, so nothing changes unless you set it.
 
