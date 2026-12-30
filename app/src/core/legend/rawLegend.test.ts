@@ -94,3 +94,25 @@ test('an explicit legend wins, with all three shapes', () => {
   assert.ok(swatch.kind === 'categories')
   assert.equal(swatch.mixed, true)
 })
+
+test('a step is a swatch per class, in one-object paint and in a part', () => {
+  const step = ['step', ['get', 'n'], 'white', 5, 'black']
+  const entries = [
+    { label: '< 5', color: 'white' },
+    { label: '≥ 5', color: 'black' },
+  ]
+  const one = legendForRaw({ kind: 'raw', paint: { 'line-color': step } }, undefined)
+  assert.ok(one.kind === 'categories')
+  assert.deepEqual([one.entries, one.geometryType], [entries, 'line'])
+
+  const paint = { point: { 'circle-color': step }, line: { 'line-color': step }, polygon: { 'fill-color': step } }
+  const shared = legendForRaw({ kind: 'raw', paint }, undefined)
+  assert.ok(shared.kind === 'categories')
+  assert.deepEqual([shared.entries, shared.mixed], [entries, true])
+
+  const split = legendForRaw({ kind: 'raw', paint: { ...paint, line: { 'line-color': 'green' } } }, undefined)
+  assert.ok(split.kind === 'parts')
+  assert.deepEqual(split.parts.map((p) => p.swatch.kind), ['categories', 'single', 'categories'])
+  const point = legendForRaw({ kind: 'raw', paint }, 'point')
+  assert.deepEqual(point.kind === 'categories' && point.entries, entries)
+})

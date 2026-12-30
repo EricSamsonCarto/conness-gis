@@ -2,6 +2,7 @@
 import type { LegendOverride, LayerGeometryType, SymbologyRaw, SymbologySimple } from '../types'
 import { DEFAULT_LOOK, geometryFromRawPaint, GEOMETRIES, rawParts } from '../layers/rawParts.ts'
 import { formatNumber, sizeStops, type SizeStops } from './sizes.ts'
+import { classesFromStep } from './steps.ts'
 
 export type LegendSwatch =
   | {
@@ -137,6 +138,8 @@ function legendForPaint(
   }
   const cats = categoriesFromMatch(expr)
   if (cats) return { kind: 'categories', entries: cats.entries, geometryType, description, sizes }
+  const classes = classesFromStep(expr)
+  if (classes) return { kind: 'categories', entries: classes, geometryType, description, sizes }
   const gradient = gradientFromInterpolate(expr)
   return gradient ? { ...gradient, description, sizes } : { kind: 'unknown' }
 }

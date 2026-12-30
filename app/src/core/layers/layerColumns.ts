@@ -1,4 +1,4 @@
-import type { Map as MapLibreMap } from 'maplibre-gl'
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import type { LayerConfig } from '../types'
 import { pmtilesMetadata } from './pmtilesProtocol'
 import { resolveLayerUrl } from './resolveLayerUrl'
@@ -17,7 +17,9 @@ export async function layerColumns(map: MapLibreMap, layerId: string, sourceLaye
   }
   if (layer.type === 'geoparquet') {
     const { describeGeoParquet } = await import('../duckdb/readGeo')
-    return sorted((await describeGeoParquet(resolveLayerUrl(layer.url))).attrs.map((c) => c.name))
+    // DuckDB runs in a worker, needs an absolute url
+    const url = new URL(resolveLayerUrl(layer.url), location.href).href
+    return sorted((await describeGeoParquet(url)).attrs.map((c) => c.name))
   }
   if (layer.type === 'esri') {
     if (layer.service !== 'feature') throw new Error('a map service has no columns to pick')
@@ -40,7 +42,15 @@ export async function layerColumns(map: MapLibreMap, layerId: string, sourceLaye
     return sorted(names)
   }
   // FlatGeobuf only knows what's loaded so far
-  const names = map.querySourceFeatures(`src-${layer.id}`).flatMap((f) => Object.keys(f.properties ?? {}))
-  if (names.length === 0) throw new Error('none of its features are loaded. Pan the preview to where it has some')
+  const names = (await loadedFeatures(map, layer.id)).flatMap((f) => Object.keys(f.properties ?? {}))
+  if (names.length === 0) throw new Error(NOT_LOADED)
   return sorted(names)
+}
+
+export const NOT_LOADED = 'none of its features are loaded. Turn the layer on and move the preview to where it has some'
+
+// what a GeoJSON source holds now, drawn at this zoom or not
+export async function loadedFeatures(map: MapLibreMap, layerId: string): Promise<GeoJSON.Feature[]> {
+  const data = await (map.getSource(`src-${layerId}`) as GeoJSONSource | undefined)?.getData()
+  return data?.type === 'FeatureCollection' ? data.features : []
 }

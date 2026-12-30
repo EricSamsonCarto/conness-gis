@@ -41,6 +41,8 @@ export type PanelEntry = {
     | 'layer-filter'
     | 'layer-group'
     | 'layer-style'
+    | 'style-by-category'
+    | 'style-by-number'
     | 'layer-labels'
     | 'source-layer'
     | 'basemaps'

@@ -78,6 +78,11 @@ export function connectPreview(map: MapLibreMap): () => void {
       import('../layers/layerColumns').then(({ layerColumns }) =>
         layerColumns(map, String(layerId), typeof sourceLayer === 'string' ? sourceLayer : undefined, settings.layers),
       ),
+    // one column's values, for the style builders
+    'column-values': ({ layerId, column, sourceLayer }) =>
+      import('../layers/readColumn').then(({ readColumn }) =>
+        readColumn(map, String(layerId), String(column), typeof sourceLayer === 'string' ? sourceLayer : undefined, settings.layers),
+      ),
     // by type and URL, the layer may not be drawn yet
     'source-layers': ({ layerType, url }) =>
       import('../layers/sourceLayerNames').then(({ sourceLayerNames }) => sourceLayerNames(String(layerType), String(url))),
