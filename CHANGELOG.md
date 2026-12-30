@@ -17,6 +17,7 @@ Every release of Conness GIS, newest first. The format follows [Keep a Changelog
 
 ### Fixed
 
+- The demo's Overture places layer loads again. Overture had removed the release it pointed at. A weekly Action now moves it to the newest release and opens a PR, and flags any other demo data URL that stops working.
 - The editor's Preview Pane reloads once per tab on its first load, since MapLibre's control icons could paint blank then.
 
 ## [1.0.0] - 2026-11-18
