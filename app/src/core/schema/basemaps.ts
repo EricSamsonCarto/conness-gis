@@ -5,7 +5,8 @@ import type { StyleSpecification } from 'maplibre-gl'
 export const mapStyleSchema = z
   .union([
     z.string(),
-    z.custom<StyleSpecification>((v) => typeof v === 'object' && v !== null && !Array.isArray(v)),
+    // JSON Schema can't see into a custom check
+    z.custom<StyleSpecification>((v) => typeof v === 'object' && v !== null && !Array.isArray(v)).meta({ type: 'object' }),
   ])
   .meta({ description: 'A style URL or an inline MapLibre style object.' })
 

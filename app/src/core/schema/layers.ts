@@ -82,6 +82,8 @@ export const labelConfigSchema = z
       .meta({
         description:
           'MapLibre expression for the text. Wins over `field`. E.g. `["concat", ["get", "name"], " (", ["get", "code"], ")"]`.',
+        // JSON Schema can't see into a custom check
+        type: 'array',
       }),
     fontSize: z.number().optional().meta({ description: 'Text size in px.', default: 12 }),
     bold: z.boolean().optional().meta({ description: 'Bold text (Noto Sans Bold instead of Regular).', default: false }),

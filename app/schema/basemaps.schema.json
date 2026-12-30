@@ -23,8 +23,8 @@
             "markdownDescription": "Display name, `Name (Source)`."
           },
           "style": {
-            "anyOf": [{ "type": "string" }, {}],
             "description": "A style URL or an inline MapLibre style object.",
+            "type": ["string", "object"],
             "markdownDescription": "A style URL or an inline MapLibre style object."
           },
           "thumbnail": {

@@ -334,18 +334,18 @@
           "type": "object",
           "properties": {
             "trigger": {
-              "description": "Click or hover.",
+              "description": "What opens a popup, a click or a hover, on every layer that doesn't set its own.",
               "default": "click",
               "type": "string",
               "enum": ["click", "hover"],
-              "markdownDescription": "Click or hover.\n\nDefault: `\"click\"`"
+              "markdownDescription": "What opens a popup, a click or a hover, on every layer that doesn't set its own.\n\nDefault: `\"click\"`"
             },
             "position": {
-              "description": "Where popups open: a map corner, or `\"feature\"` next to the clicked or hovered spot. Users can still drag a popup.",
+              "description": "Where the desktop popup opens: a map corner, or `\"feature\"` next to the clicked or hovered spot. Users can still drag it.",
               "default": "bottom-left",
               "type": "string",
               "enum": ["top-left", "top-right", "bottom-left", "bottom-right", "feature"],
-              "markdownDescription": "Where popups open: a map corner, or `\"feature\"` next to the clicked or hovered spot. Users can still drag a popup.\n\nDefault: `\"bottom-left\"`"
+              "markdownDescription": "Where the desktop popup opens: a map corner, or `\"feature\"` next to the clicked or hovered spot. Users can still drag it.\n\nDefault: `\"bottom-left\"`\n\n[Docs](https://conness-gis.com/configuration/popups/#next-to-the-feature)"
             },
             "displayType": {
               "description": "Template name from the project's `popups.tsx`.",
@@ -354,10 +354,10 @@
               "markdownDescription": "Template name from the project's `popups.tsx`.\n\nDefault: `\"standard\"`"
             },
             "height": {
-              "description": "Height in px, or `\"auto\"` to fit content up to `maxHeight`.",
+              "description": "Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `\"auto\"` fits the content, up to `maxHeight`.",
               "default": 300,
               "anyOf": [{ "type": "number" }, { "type": "string", "const": "auto" }],
-              "markdownDescription": "Height in px, or `\"auto\"` to fit content up to `maxHeight`.\n\nDefault: `300`"
+              "markdownDescription": "Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `\"auto\"` fits the content, up to `maxHeight`.\n\nDefault: `300`"
             },
             "maxHeight": {
               "description": "Tallest the popup gets: fitting its content (`\"auto\"`) or resized by the user.",
@@ -366,22 +366,22 @@
               "markdownDescription": "Tallest the popup gets: fitting its content (`\"auto\"`) or resized by the user.\n\nDefault: `500`"
             },
             "draggable": {
-              "description": "Let users drag the desktop popup by its header.",
+              "description": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).",
               "default": true,
               "type": "boolean",
-              "markdownDescription": "Let users drag the desktop popup by its header.\n\nDefault: `true`"
+              "markdownDescription": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).\n\nDefault: `true`"
             },
             "resizable": {
-              "description": "Let users resize the desktop popup from its bottom-right corner. The size is kept until the page reloads.",
+              "description": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.",
               "default": false,
               "type": "boolean",
-              "markdownDescription": "Let users resize the desktop popup from its bottom-right corner. The size is kept until the page reloads.\n\nDefault: `false`"
+              "markdownDescription": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.\n\nDefault: `false`"
             },
             "width": {
-              "description": "Desktop popup width in px.",
+              "description": "Desktop popup width in px. On mobile the sheet is full width.",
               "default": 320,
               "type": "number",
-              "markdownDescription": "Desktop popup width in px.\n\nDefault: `320`"
+              "markdownDescription": "Desktop popup width in px. On mobile the sheet is full width.\n\nDefault: `320`"
             },
             "maxWidth": {
               "description": "Widest a user can resize the popup, in px.",
@@ -390,42 +390,42 @@
               "markdownDescription": "Widest a user can resize the popup, in px.\n\nDefault: `440`"
             },
             "closeOnMapClick": {
-              "description": "Close a click popup when the user clicks empty map.",
+              "description": "Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature.",
               "default": true,
               "type": "boolean",
-              "markdownDescription": "Close a click popup when the user clicks empty map.\n\nDefault: `true`"
+              "markdownDescription": "Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature.\n\nDefault: `true`"
             },
             "clickTolerance": {
-              "description": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.",
+              "description": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature's own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.",
               "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 50,
-              "markdownDescription": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.\n\nDefault: `0`"
+              "markdownDescription": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature's own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.\n\nDefault: `0`\n\n[Docs](https://conness-gis.com/configuration/popups/#click-tolerance)"
             },
             "zoomToFeature": {
-              "description": "Zoom-to-feature button.",
+              "description": "A button that zooms to the feature. Points fly to a fixed zoom.",
               "default": true,
               "type": "boolean",
-              "markdownDescription": "Zoom-to-feature button.\n\nDefault: `true`"
+              "markdownDescription": "A button that zooms to the feature. Points fly to a fixed zoom.\n\nDefault: `true`"
             },
             "highlight": {
               "description": "Outline the feature whose popup is open, in the theme's `featureHighlight` color.",
               "default": true,
               "type": "boolean",
-              "markdownDescription": "Outline the feature whose popup is open, in the theme's `featureHighlight` color.\n\nDefault: `true`"
+              "markdownDescription": "Outline the feature whose popup is open, in the theme's `featureHighlight` color.\n\nDefault: `true`\n\n[Docs](https://conness-gis.com/configuration/popups/#highlight)"
             },
             "copyCoordinates": {
-              "description": "Copy-coordinates button.",
+              "description": "A button that copies the feature's coordinates.",
               "default": false,
               "type": "boolean",
-              "markdownDescription": "Copy-coordinates button.\n\nDefault: `false`"
+              "markdownDescription": "A button that copies the feature's coordinates.\n\nDefault: `false`"
             },
             "viewInGoogleMaps": {
-              "description": "View-in-Google-Maps button (drops a pin).",
+              "description": "A button that opens the feature in Google Maps, with a pin at the exact point.",
               "default": false,
               "type": "boolean",
-              "markdownDescription": "View-in-Google-Maps button (drops a pin).\n\nDefault: `false`"
+              "markdownDescription": "A button that opens the feature in Google Maps, with a pin at the exact point.\n\nDefault: `false`"
             },
             "headerSize": {
               "description": "Text size of the popup's header bar, next to the close button, in px.",
@@ -646,9 +646,9 @@
       "type": "object",
       "properties": {
         "style": {
-          "anyOf": [{ "type": "string" }, {}],
-          "description": "The starting basemap: a style URL or inline style object.",
-          "markdownDescription": "The starting basemap: a style URL or inline style object."
+          "description": "The starting basemap: a URL to a MapLibre style JSON, or an inline style object.",
+          "type": ["string", "object"],
+          "markdownDescription": "The starting basemap: a URL to a MapLibre style JSON, or an inline style object."
         },
         "center": {
           "type": "array",
@@ -656,31 +656,31 @@
           "additionalItems": false,
           "minItems": 2,
           "maxItems": 2,
-          "description": "`[lng, lat]`.",
-          "markdownDescription": "`[lng, lat]`."
+          "description": "Starting map center, `[lng, lat]`.",
+          "markdownDescription": "Starting map center, `[lng, lat]`."
         },
         "zoom": {
           "type": "number",
-          "description": "Starting zoom.",
-          "markdownDescription": "Starting zoom."
+          "description": "Starting zoom level.",
+          "markdownDescription": "Starting zoom level."
         },
         "bearing": {
-          "description": "Rotation in degrees.",
+          "description": "Starting rotation in degrees.",
           "default": 0,
           "type": "number",
-          "markdownDescription": "Rotation in degrees.\n\nDefault: `0`"
+          "markdownDescription": "Starting rotation in degrees.\n\nDefault: `0`"
         },
         "pitch": {
-          "description": "Tilt in degrees. 0 looks straight down.",
+          "description": "Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.",
           "default": 0,
           "type": "number",
-          "markdownDescription": "Tilt in degrees. 0 looks straight down.\n\nDefault: `0`"
+          "markdownDescription": "Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.\n\nDefault: `0`"
         },
         "backgroundColor": {
-          "description": "Fill behind the map: past the globe's edge and before tiles load.",
+          "description": "Fill behind the map. Shows past the globe's edge, past a flat map's edges, before tiles load, and everywhere when the Basemap widget's No Basemap is picked.",
           "default": "#000000",
           "type": "string",
-          "markdownDescription": "Fill behind the map: past the globe's edge and before tiles load.\n\nDefault: `\"#000000\"`"
+          "markdownDescription": "Fill behind the map. Shows past the globe's edge, past a flat map's edges, before tiles load, and everywhere when the Basemap widget's No Basemap is picked.\n\nDefault: `\"#000000\"`\n\n[Docs](https://conness-gis.com/widgets/basemap/#no-basemap)"
         },
         "minZoom": {
           "description": "How far out the camera can zoom. Not a layer's `minZoom`.",
@@ -780,14 +780,14 @@
             }
           },
           "additionalProperties": false,
-          "description": "Globe projection, stars and spin. Omit for a flat map.",
-          "markdownDescription": "Globe projection, stars and spin. Omit for a flat map.\n\n[Docs](https://conness-gis.com/configuration/map-camera/#globe-projection)"
+          "description": "Globe projection, starry background and auto-spin. Omit for a flat map.",
+          "markdownDescription": "Globe projection, starry background and auto-spin. Omit for a flat map.\n\n[Docs](https://conness-gis.com/configuration/map-camera/#globe-projection)"
         },
         "onlyVisibleOnLoad": {
           "description": "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.",
           "default": false,
           "type": "boolean",
-          "markdownDescription": "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.\n\nDefault: `false`"
+          "markdownDescription": "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.\n\nDefault: `false`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#load-only-visible-layers)"
         },
         "urlPosition": {
           "description": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
