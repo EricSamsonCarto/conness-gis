@@ -3,7 +3,8 @@ import type { SearchResult } from '../settings/searchIndex'
 import type { PanelEntry, SettingEntry } from '../settings/settingsMap'
 import { schemaInfo } from '../settings/schemaInfo'
 
-export type Files = Record<string, Record<string, unknown>>
+import type { Files } from './draftHistory'
+export type { Files }
 // the preview's camera, for "Use current view"
 export type View = { center: [number, number]; zoom: number; bearing: number; pitch: number; bounds: [[number, number], [number, number]] }
 
@@ -92,7 +93,8 @@ export function useLayerColumns(
   return { loading, columns: value ?? [], error }
 }
 
-export type Edit = (file: string, change: (json: Record<string, unknown>) => void) => void
+// `key` names the setting, so quick edits to it join one Undo step
+export type Edit = (file: string, change: (json: Record<string, unknown>) => void, key?: string) => void
 
 export type EditorState = {
   // the project's folder id, for API calls a control makes itself

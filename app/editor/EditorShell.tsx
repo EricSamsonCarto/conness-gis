@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react'
 import { api, type Upgraded } from './project/api'
 import { UpgradedNotice } from './project/UpgradedNotice'
 import { Modal } from './Modal'
@@ -12,9 +12,11 @@ import { PopoutPanel } from './panel/PopoutPanel'
 import { SETTINGS_MAP, allSections, isPanel, type PanelEntry } from './settings/settingsMap'
 import { buildIndex, type SearchResult } from './settings/searchIndex'
 import { nearestEntry, removeAt, setAt } from './edits/draftPaths'
+import { EMPTY, docReducer, hasTextUndo, undoKey } from './edits/draftHistory'
 import { validateDraft, type Problem } from './edits/validate'
 import { loadPref, savePref, useDrag } from './useDrag'
 import { button, smallButton } from './ui'
+import { RedoIcon, UndoIcon } from './panel/parts'
 import { WIDGET_SECTIONS } from './settings/widgetSchemas'
 import { BuildDialog } from './project/BuildDialog'
 import { changedPaths, isLive, liveChanges } from './preview/liveAreas'
@@ -74,6 +76,11 @@ function measureTopBar(bar: HTMLDivElement | null) {
 // the pane keeps its camera per page id, so reloading the editor resets it
 const EDITOR_PAGE_ID = crypto.randomUUID()
 
+// the keys Undo's tooltips name
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform)
+const SHORTCUT_KEY = MAC ? '⌘' : 'Ctrl+'
+const SHORTCUT_REDO = MAC ? '⇧⌘Z' : 'Ctrl+Shift+Z'
+
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2]
 // v2 is wider, since controls sit beside their labels
 const SIDEBAR = { key: 'conness-editor:sidebar-v3', min: 280, max: 560, default: 400 }
@@ -92,7 +99,10 @@ async function openInTab(url: () => Promise<string>) {
 
 export function EditorShell({ id }: { id: string }) {
   const [saved, setSaved] = useState<Files | null>(null)
-  const [draft, setDraft] = useState<Files | null>(null)
+  // the unsaved files and the steps Undo and Redo move through, files Remove layer asked to
+  // delete (the server skips any still in use) are part of each step
+  const [doc, dispatch] = useReducer(docReducer, EMPTY)
+  const { draft, trash, past, future } = doc
   const [version, setVersion] = useState('')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(true)
@@ -105,8 +115,6 @@ export function EditorShell({ id }: { id: string }) {
   // a new number starts a build in BuildDialog
   const [buildRun, setBuildRun] = useState(0)
   const [building, setBuilding] = useState(false)
-  // files Remove layer asked to delete, the server skips any still in use
-  const [trash, setTrash] = useState<string[]>([])
   // what the pane shows, so Refresh Settings lights up only when needed
   const [applied, setApplied] = useState('')
   const [device, setDevice] = useState<Device>('desktop')
@@ -156,7 +164,7 @@ export function EditorShell({ id }: { id: string }) {
       .then(({ files, version, upgraded }) => {
         setUpgraded(upgraded)
         setSaved(files)
-        setDraft(files)
+        dispatch({ type: 'load', files })
         setVersion(version)
         setApplied(JSON.stringify(files))
         return api<{ url: string }>(`${at}/preview`, 'POST', { files: null })
@@ -177,7 +185,8 @@ export function EditorShell({ id }: { id: string }) {
 
   const setValue = (path: string, value: unknown) => {
     const [file, dotted] = path.split(':')
-    edit(file, (json) => setAt(json, dotted, value))
+    // the path joins quick edits to one setting into one step
+    edit(file, (json) => setAt(json, dotted, value), path)
   }
   const resetValue = (path: string) => {
     const [file, dotted] = path.split(':')
@@ -198,12 +207,25 @@ export function EditorShell({ id }: { id: string }) {
     if (result) reveal({ ...result, notPlaced: false })
   }
 
-  const edit = (file: string, change: (json: Record<string, unknown>) => void) =>
-    setDraft((current) => {
-      const next = structuredClone(current!)
-      change(next[file])
-      return next
-    })
+  const edit = (file: string, change: (json: Record<string, unknown>) => void, key?: string) =>
+    dispatch({ type: 'edit', file, change, key, at: Date.now() })
+
+  // not while a dialog is asking about the draft, or a save or build is using it
+  const stepsLocked = busy || building || confirmSave || confirmBuild
+  const step = useEffectEvent((type: 'undo' | 'redo') => {
+    if (!stepsLocked) dispatch({ type })
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const type = undoKey(e)
+      // a text field has its own undo, which the browser runs
+      if (!type || hasTextUndo(e.target)) return
+      e.preventDefault()
+      step(type)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   // `files`: what to show instead of the whole draft (its live part)
   async function sendDraft(asLive = false, files?: Files) {
@@ -284,7 +306,7 @@ export function EditorShell({ id }: { id: string }) {
     try {
       const result = await api<{ version: string }>(`${at}/save`, 'POST', { files: draft, version, force, trash })
       setVersion(result.version)
-      setTrash([])
+      dispatch({ type: 'saved' })
       setSaved(draft)
       setConflict(false)
       return true
@@ -439,7 +461,7 @@ export function EditorShell({ id }: { id: string }) {
             setValue,
             resetValue,
             refreshSoon: () => setRefreshAsked((n) => n + 1),
-            trashOnSave: (file) => setTrash((list) => (list.includes(file) ? list : [...list, file])),
+            trashOnSave: (file) => dispatch({ type: 'trash', file }),
             // a list item's row takes its own problems
             problemsAt: (path) => byRow.get(path) ?? problems.filter((p) => p.path === path).map((p) => p.message),
             groupProblems: (group) => byGroup.get(group) ?? 0,
@@ -450,7 +472,7 @@ export function EditorShell({ id }: { id: string }) {
           <div className="relative z-10 shrink-0 shadow-[6px_0_24px_-8px_rgb(29_43_51/0.45)]" style={{ width: sidebarWidth }}>
             <aside className="scroll-visible h-full overflow-y-auto border-t border-white bg-surface text-fg-muted [color-scheme:dark]">
               {/* the buttons stop at 220px, so a wide sidebar doesn't stretch them */}
-              <div ref={measureTopBar} className="sticky top-0 z-10 grid grid-cols-[repeat(2,minmax(0,220px))] justify-center gap-x-1 gap-y-3 border-b border-line bg-surface px-3 py-3">
+              <div ref={measureTopBar} className="sticky top-0 z-10 grid grid-cols-[repeat(2,minmax(0,200px))_repeat(2,2rem)] justify-center gap-x-1 gap-y-3 border-b border-line bg-surface px-3 py-3">
                 <button type="button" className={smallButton.primary} disabled={!stale || refreshing || invalid} title={blockedWhy} onClick={refresh}>
                   {refreshing ? (
                     <>
@@ -472,6 +494,26 @@ export function EditorShell({ id }: { id: string }) {
                   onClick={() => openInTab(async () => (await sendDraft()).url)}
                 >
                   Preview Changes
+                </button>
+                <button
+                  type="button"
+                  className={`${smallButton.quietOnInk} px-0!`}
+                  disabled={past.length === 0 || stepsLocked}
+                  title={`Undo (${SHORTCUT_KEY}Z)`}
+                  aria-label="Undo"
+                  onClick={() => dispatch({ type: 'undo' })}
+                >
+                  <UndoIcon />
+                </button>
+                <button
+                  type="button"
+                  className={`${smallButton.quietOnInk} px-0!`}
+                  disabled={future.length === 0 || stepsLocked}
+                  title={`Redo (${SHORTCUT_REDO})`}
+                  aria-label="Redo"
+                  onClick={() => dispatch({ type: 'redo' })}
+                >
+                  <RedoIcon />
                 </button>
                 {draft && <ResetAll />}
                 {draft && <SettingsSearch />}

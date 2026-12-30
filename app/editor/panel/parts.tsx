@@ -46,6 +46,18 @@ function PanelIcon({ className = '' }: { className?: string }) {
   )
 }
 
+// curved arrows for Undo and Redo, each other's mirror
+function StepIcon({ d }: { d: [string, string] }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d[0]} />
+      <path d={d[1]} />
+    </svg>
+  )
+}
+export const UndoIcon = () => <StepIcon d={['M3 7v6h6', 'M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13']} />
+export const RedoIcon = () => <StepIcon d={['M21 7v6h-6', 'M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13']} />
+
 export function Chevron({ open = false, className = '' }: { open?: boolean; className?: string }) {
   return (
     <svg
