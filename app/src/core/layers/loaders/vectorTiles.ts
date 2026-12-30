@@ -17,6 +17,7 @@ import { useStore } from '../../store'
 import { configError } from '../../configError'
 import { PALETTE } from '../../theme/palette'
 import { paintForLine, resolveSymbology } from '../symbology'
+import { rawParts } from '../rawParts'
 import { setPaint, withLayerOpacity } from '../opacity'
 import { recordLayer, resolvedState } from '../recordLayer'
 import { addSublayers, POLYGON_OUTLINE_FILTER, recordBaseFilter } from './sublayers'
@@ -485,6 +486,9 @@ function applyDetectedGeometry(
 
   const lineId = `${spec.id}-line`
   if (geometryType !== 'polygon' || !map.getLayer(lineId)) return
+  // per-geometry paint already says what -line draws
+  const symbology = resolveSymbology(spec.symbology)
+  if (symbology.kind === 'raw' && rawParts(symbology.paint)) return
   map.setFilter(lineId, POLYGON_OUTLINE_FILTER)
   recordBaseFilter(lineId, POLYGON_OUTLINE_FILTER)
   const opacity = layerMetadata[spec.id]?.opacity ?? spec.opacity

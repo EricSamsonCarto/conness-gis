@@ -72,6 +72,22 @@ test('restricted basemaps are dropped when commercialUse is true', () => {
   assert.equal(restricted(loadProject(dir).settings).length, 0)
 })
 
+test('per-geometry raw paint loads, and a bad part is reported by name', () => {
+  const load = (paint: unknown, layout?: unknown) => loadProject(templateWith('symbology.json', (s) => (s.mixed = { kind: 'raw', paint, layout })))
+  const { symbologies } = load({ point: { 'circle-color': 'red' }, line: { 'line-color': 'red' } }, { line: { 'line-cap': 'round' } })
+  assert.equal(symbologies.mixed.kind, 'raw')
+  load({ 'fill-color': 'red', 'line-color': 'black' }, { visibility: 'visible' })
+  assert.throws(
+    () => load({ point: { 'fill-color': 'red' }, area: {} }, { line: { 'circle-sort-key': 1 } }),
+    (err: Error) =>
+      /has 3 problems/.test(err.message) &&
+      /symbology\.json → mixed\.paint\.point\.fill-color: "fill-color" doesn't fit point/.test(err.message) &&
+      /symbology\.json → mixed\.paint\.area: "area" isn't a geometry/.test(err.message) &&
+      /symbology\.json → mixed\.layout\.line\.circle-sort-key/.test(err.message),
+  )
+  assert.throws(() => load('red'), /mixed\.paint: expected an object of MapLibre paint properties/)
+})
+
 test('the committed app/schema/ files are up to date', () => {
   for (const [name, text] of Object.entries(jsonSchemas())) {
     const file = path.join(appDir, 'schema', `${name}.schema.json`)

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { partProblems } from '../layers/rawParts.ts'
 
 const SYMBOLOGY_DOCS = 'https://conness-gis.com/configuration/symbology/'
 
@@ -64,14 +65,41 @@ export const legendOverrideSchema = z
     see: `${SYMBOLOGY_DOCS}#legend-overrides-raw-symbology-only`,
   })
 
+const propsSchema = z.record(z.string(), z.unknown())
+
+// one object for one geometry, or a part per geometry. the union lets a bad
+// part through as plain properties, so the check names what's wrong
+const rawPropsSchema = (kind: 'paint' | 'layout') =>
+  z
+    .union(
+      [
+        z.strictObject({
+          point: propsSchema.optional().meta({ description: `Points: \`circle-*\` ${kind} properties.` }),
+          line: propsSchema.optional().meta({ description: `Lines: \`line-*\` ${kind} properties.` }),
+          polygon: propsSchema.optional().meta({
+            description: `Polygons: \`fill-*\` ${kind} properties, plus \`line-*\` for an outline when there's no \`line\` part.`,
+          }),
+        }),
+        propsSchema,
+      ],
+      { error: `expected an object of MapLibre ${kind} properties` },
+    )
+    .superRefine((props, ctx) => {
+      for (const { path, message } of partProblems(props)) ctx.addIssue({ code: 'custom', path, message })
+    })
+
 export const symbologyRawSchema = z
   .strictObject({
     kind: z.literal('raw'),
-    paint: z
-      .record(z.string(), z.unknown())
+    paint: rawPropsSchema('paint')
       .optional()
-      .meta({ description: 'MapLibre paint properties, e.g. `"circle-color"`. Expressions allowed.' }),
-    layout: z.record(z.string(), z.unknown()).optional().meta({ description: 'Extra MapLibre layout properties.' }),
+      .meta({
+        description:
+          'MapLibre paint properties, e.g. `"circle-color"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out isn\'t drawn.',
+      }),
+    layout: rawPropsSchema('layout')
+      .optional()
+      .meta({ description: 'Extra MapLibre layout properties, in one object or under `point`, `line` and `polygon`.' }),
     legend: legendOverrideSchema.optional().meta({ description: 'Explicit legend. Omit to read it from `paint`.' }),
     description: z
       .string()
