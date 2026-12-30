@@ -1,3 +1,5 @@
+import { isWebMercator } from '@/core/layers/esriExtent'
+
 // checks a URL from the browser, the way the app will fetch it
 // a one-layer FeatureServer gets its layer number
 export type SourceCheck = { ok: true; kind?: string; url?: string } | { ok: false; why: string }
@@ -33,6 +35,13 @@ export async function checkSource(kind: string, url: string): Promise<SourceChec
         )
       }
       if (/\/mapserver$/i.test(bare)) return { ok: true, kind: info.singleFusedMapCache ? 'esri-tiled' : 'esri-dynamic' }
+      if (/\/vectortileserver$/i.test(bare)) {
+        if (!isWebMercator(info.tileInfo?.spatialReference)) {
+          return fail("its tiles aren't in Web Mercator, the only projection the map draws, so nothing would show")
+        }
+        // the layer takes the URL without a query
+        return { ok: true, kind: 'esri-vector-tile', url: bare }
+      }
       return { ok: true }
     }
     if (kind.startsWith('tiles')) {

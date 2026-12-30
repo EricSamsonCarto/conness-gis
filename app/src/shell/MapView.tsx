@@ -9,6 +9,7 @@ import { useMap, useMapReady } from '@/core/hooks'
 import { pmtilesProtocol } from '@/core/layers/pmtilesProtocol'
 import { duckdbTileProtocol } from '@/core/duckdb/tileProtocol'
 import { getDuckDB, usesDuckDB } from '@/core/duckdb/engine'
+import { serviceGlyphsRequest } from '@/core/layers/serviceFonts'
 import { registerLayers } from '@/core/layers/registerLayers'
 import { registerPopupHandlers } from '@/core/popups/popupHandlers'
 import { registerHighlight } from '@/core/popups/highlight'
@@ -62,6 +63,7 @@ export function MapView() {
       zoom,
       // shell/mapControls.ts adds it, so it can be placed and ordered
       attributionControl: false,
+      transformRequest: serviceGlyphsRequest,
     }
     if (bearing !== undefined) options.bearing = bearing
     if (pitch !== undefined) options.pitch = pitch

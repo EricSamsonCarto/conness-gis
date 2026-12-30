@@ -1,15 +1,26 @@
-import type { Map as MapLibreMap, LngLatBoundsLike } from 'maplibre-gl'
+import type { Map as MapLibreMap, LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
 import type { FeatureService } from 'esri-gl'
 import type {
   EsriLayer,
   EsriFeatureLayer,
   EsriDynamicLayer,
   EsriTiledLayer,
+  EsriVectorTileLayer,
   LayerFilterHandler,
 } from '../../types'
 import { addSublayers } from './sublayers'
 import { addLabelLayer } from '../labels'
 import { withLayerOpacity } from '../opacity'
+import { recordStyleLayers } from '../layerOps'
+import { boundsFromEsriExtent, isWebMercator } from '../esriExtent'
+import {
+  narrowZooms,
+  serviceRoot,
+  serviceStyleLayers,
+  serviceStyleUrl,
+  vectorSourceOptions,
+  type VectorTileServiceInfo,
+} from '../esriVectorTile'
 import type { RegisteredLayer } from './geojson'
 import { andWhere, toWhere } from '../../filters/compile'
 import { cachedValues, sortDistinct } from '../../filters/values'
@@ -21,38 +32,6 @@ import { scaleToZoom } from '../scaleZoom'
 // lazy, so apps without esri never download it
 type EsriMap = ConstructorParameters<typeof FeatureService>[1]
 const asEsriMap = (m: MapLibreMap): EsriMap => m as unknown as EsriMap
-
-// Web Mercator extents are converted, other projected CRSs are left
-// for isValidLngLatBounds to reject
-function boundsFromEsriExtent(value: unknown): LngLatBoundsLike | undefined {
-  if (!value || typeof value !== 'object') return undefined
-  const e = value as Record<string, unknown>
-  if (
-    typeof e.xmin === 'number' &&
-    typeof e.ymin === 'number' &&
-    typeof e.xmax === 'number' &&
-    typeof e.ymax === 'number'
-  ) {
-    const sr = e.spatialReference as { wkid?: number; latestWkid?: number } | undefined
-    if (!WEB_MERCATOR_WKIDS.has(sr?.latestWkid ?? sr?.wkid ?? 0)) {
-      return [e.xmin, e.ymin, e.xmax, e.ymax]
-    }
-    const [west, south] = mercatorToLngLat(e.xmin, e.ymin)
-    const [east, north] = mercatorToLngLat(e.xmax, e.ymax)
-    return [west, south, east, north]
-  }
-  return undefined
-}
-
-const WEB_MERCATOR_WKIDS = new Set([3857, 102100, 102113, 900913, 3785])
-const EARTH_RADIUS_M = 6378137
-
-// clamped, world extents land a hair past ±180
-function mercatorToLngLat(x: number, y: number): [number, number] {
-  const lng = Math.max(-180, Math.min(180, (x / EARTH_RADIUS_M) * (180 / Math.PI)))
-  const lat = (2 * Math.atan(Math.exp(y / EARTH_RADIUS_M)) - Math.PI / 2) * (180 / Math.PI)
-  return [lng, lat]
-}
 
 function addEsriFeatureLayer(
   map: MapLibreMap,
@@ -299,6 +278,86 @@ function addEsriRasterLayer(
   }
 }
 
+// ArcGIS answers an error with a 200
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`)
+  const json = (await res.json()) as T & { error?: { message?: string } }
+  if (json.error) throw new Error(json.error.message ?? 'ArcGIS error')
+  return json
+}
+
+function addEsriVectorTileLayer(map: MapLibreMap, layer: EsriVectorTileLayer): RegisteredLayer {
+  const sourceId = `src-${layer.id}`
+  const url = serviceRoot(layer.url)
+  // holds the stack slot until the service's style arrives, and moves with it
+  const slotId = `${layer.id}-slot`
+  map.addLayer({ id: slotId, type: 'background', layout: { visibility: 'none' } })
+  const sublayerIds = [slotId]
+
+  let stale = false
+  let service: { remove: () => void } | undefined
+  // without it the source still works, it only asks for tiles that aren't there
+  const info = getJson<VectorTileServiceInfo>(`${url}?f=json`).catch(() => undefined)
+  const style = getJson<StyleSpecification>(serviceStyleUrl(url))
+
+  const draw = async () => {
+    // the source goes on even if the style fails, the loading overlay waits for it
+    const [{ VectorTileService }, about, loaded] = await Promise.all([
+      import('esri-gl'),
+      info,
+      style.catch((err: unknown) => (err instanceof Error ? err : new Error(String(err)))),
+    ])
+    if (stale) return
+    service = new VectorTileService(sourceId, asEsriMap(map), { url }, vectorSourceOptions(about))
+    if (loaded instanceof Error) throw loaded
+    if (about?.tileInfo && !isWebMercator(about.tileInfo.spatialReference)) {
+      throw new Error("its tiles aren't in Web Mercator, the only projection the map draws")
+    }
+    const { layers, sprite } = serviceStyleLayers(loaded, { layerId: layer.id, sourceId, url })
+    if (sprite && !map.getSprite().some((s) => s.id === sourceId)) map.addSprite(sourceId, sprite)
+    // read now, the user may have toggled it meanwhile
+    const visible = useStore.getState().layerMetadata[layer.id]?.visible ?? layer.visible ?? true
+    const opacity = startOpacity(layer)
+    for (const l of layers) {
+      const [minzoom, maxzoom] = narrowZooms(l, layer.minZoom, layer.maxZoom)
+      map.addLayer(
+        {
+          ...l,
+          minzoom,
+          maxzoom,
+          paint: withLayerOpacity(l.id, l.type, (l.paint ?? {}) as Record<string, unknown>, opacity),
+          layout: { ...l.layout, visibility: visible ? 'visible' : 'none' },
+        } as Parameters<MapLibreMap['addLayer']>[0],
+        slotId,
+      )
+      sublayerIds.push(l.id)
+    }
+    recordStyleLayers(layer.id, layers)
+  }
+
+  return {
+    id: layer.id,
+    sourceId,
+    sublayerIds,
+    ready: draw().catch((err: unknown) => {
+      console.warn(
+        `[conness-gis] Layer "${layer.id}": couldn't draw its vector tile service: ${err instanceof Error ? err.message : String(err)}`,
+      )
+    }),
+    teardown: () => {
+      stale = true
+      recordStyleLayers(layer.id, [])
+      // no slot when the map itself is already gone, and getSprite throws then
+      // a basemap switch drops the sprite from the list but keeps its images
+      if (map.getLayer(slotId) && map.getSprite().some((s) => s.id === sourceId)) map.removeSprite(sourceId)
+      removeLayers(map, sublayerIds)
+      service?.remove()
+    },
+    getBounds: async () => boundsFromEsriExtent((await info)?.fullExtent),
+  }
+}
+
 export function addEsriLayer(map: MapLibreMap, layer: EsriLayer): RegisteredLayer {
   switch (layer.service) {
     case 'feature':
@@ -306,6 +365,8 @@ export function addEsriLayer(map: MapLibreMap, layer: EsriLayer): RegisteredLaye
     case 'dynamic':
     case 'tiled':
       return addEsriRasterLayer(map, layer)
+    case 'vector-tile':
+      return addEsriVectorTileLayer(map, layer)
     default: {
       const exhaustive: never = layer
       throw new Error(`Unknown esri service: ${JSON.stringify(exhaustive)}`)

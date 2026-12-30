@@ -781,12 +781,12 @@
                     "markdownDescription": "Kit styling. Omit to use the service's own renderer. Ignored by raster services."
                   },
                   "esriOpacity": {
-                    "description": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
+                    "description": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
                     "default": 1,
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1,
-                    "markdownDescription": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
+                    "markdownDescription": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
                   },
                   "service": { "type": "string", "const": "feature" },
                   "url": {
@@ -877,12 +877,12 @@
                     "markdownDescription": "Kit styling. Omit to use the service's own renderer. Ignored by raster services."
                   },
                   "esriOpacity": {
-                    "description": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
+                    "description": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
                     "default": 1,
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1,
-                    "markdownDescription": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
+                    "markdownDescription": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
                   },
                   "service": { "type": "string", "const": "dynamic" },
                   "url": {
@@ -967,12 +967,12 @@
                     "markdownDescription": "Kit styling. Omit to use the service's own renderer. Ignored by raster services."
                   },
                   "esriOpacity": {
-                    "description": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
+                    "description": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
                     "default": 1,
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1,
-                    "markdownDescription": "Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
+                    "markdownDescription": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
                   },
                   "service": { "type": "string", "const": "tiled" },
                   "url": {
@@ -985,6 +985,78 @@
                 "additionalProperties": false,
                 "description": "ArcGIS tiled map service: cached raster tiles. Visibility and opacity only.",
                 "markdownDescription": "ArcGIS tiled map service: cached raster tiles. Visibility and opacity only.\n\n[Docs](https://conness-gis.com/configuration/adding-layers/#esri)"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Unique id.",
+                    "markdownDescription": "Unique id."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name in the layer list and legend.",
+                    "markdownDescription": "Name in the layer list and legend."
+                  },
+                  "group": {
+                    "description": "Groups layers under one header in the layer list.",
+                    "type": "string",
+                    "markdownDescription": "Groups layers under one header in the layer list."
+                  },
+                  "visible": {
+                    "description": "Visible on load.",
+                    "default": true,
+                    "type": "boolean",
+                    "markdownDescription": "Visible on load.\n\nDefault: `true`"
+                  },
+                  "minZoom": {
+                    "description": "Zoom at which the layer starts to draw. Not the camera's `map.minZoom`.",
+                    "type": "number",
+                    "markdownDescription": "Zoom at which the layer starts to draw. Not the camera's `map.minZoom`."
+                  },
+                  "maxZoom": {
+                    "description": "Zoom at which the layer stops drawing.",
+                    "type": "number",
+                    "markdownDescription": "Zoom at which the layer stops drawing."
+                  },
+                  "actions": {
+                    "description": "Override which row-menu items this layer shows.",
+                    "allOf": [{ "$ref": "#/definitions/layerListActions" }],
+                    "markdownDescription": "Override which row-menu items this layer shows.\n\nDefault: widgets[\"layer-list\"].actions"
+                  },
+                  "hideFromLegend": {
+                    "description": "Keep it on the map and in the layer list, but out of the legend.",
+                    "default": false,
+                    "type": "boolean",
+                    "markdownDescription": "Keep it on the map and in the layer list, but out of the legend.\n\nDefault: `false`"
+                  },
+                  "legend": {
+                    "description": "How it shows in the legend. Wins over a raw symbology's `legend`, and lets layers with no kit symbology (rasters, service-styled Esri) appear.",
+                    "allOf": [{ "$ref": "#/definitions/legend" }],
+                    "markdownDescription": "How it shows in the legend. Wins over a raw symbology's `legend`, and lets layers with no kit symbology (rasters, service-styled Esri) appear.\n\nDefault: derived from the symbology"
+                  },
+                  "type": { "type": "string", "const": "esri" },
+                  "esriOpacity": {
+                    "description": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.",
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "markdownDescription": "Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.\n\nDefault: `1`"
+                  },
+                  "service": { "type": "string", "const": "vector-tile" },
+                  "url": {
+                    "type": "string",
+                    "pattern": "\\/[Vv]ector[Tt]ile[Ss]erver\\/?$",
+                    "description": "VectorTileServer URL, with nothing after `VectorTileServer`. Its tiles must be in Web Mercator.",
+                    "markdownDescription": "VectorTileServer URL, with nothing after `VectorTileServer`. Its tiles must be in Web Mercator."
+                  }
+                },
+                "required": ["id", "name", "type", "service", "url"],
+                "additionalProperties": false,
+                "description": "ArcGIS vector tile service, drawn with the service's own style, icons and fonts. Good for data too big for a feature service. Visibility, transparency, zoom to extent and zoom range only: no symbology, labels, popups or filters, and it's only in the legend if you write a `legend`. The style's background color isn't drawn.",
+                "markdownDescription": "ArcGIS vector tile service, drawn with the service's own style, icons and fonts. Good for data too big for a feature service. Visibility, transparency, zoom to extent and zoom range only: no symbology, labels, popups or filters, and it's only in the legend if you write a `legend`. The style's background color isn't drawn.\n\n[Docs](https://conness-gis.com/configuration/adding-layers/#esri)"
               }
             ]
           },

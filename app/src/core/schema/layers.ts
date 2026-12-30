@@ -346,7 +346,7 @@ const esriBase = layerBase.omit({ symbology: true }).extend({
     .meta({ description: "Kit styling. Omit to use the service's own renderer. Ignored by raster services." }),
   esriOpacity: z.number().min(0).max(1).optional().meta({
     description:
-      'Starting opacity, 0 to 1, for raster services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.',
+      'Starting opacity, 0 to 1, for raster services, vector tile services and service-styled feature layers (no kit symbology to hold it). With kit `symbology`, use its `opacity` / `strokeOpacity` instead.',
     default: 1,
   }),
 })
@@ -381,10 +381,26 @@ export const esriTiledLayerSchema = esriBase
   })
   .meta({ description: 'ArcGIS tiled map service: cached raster tiles. Visibility and opacity only.', see: `${LAYERS_DOCS}#esri` })
 
+export const esriVectorTileLayerSchema = esriBase
+  .omit({ symbology: true, label: true, popup: true, geometryType: true })
+  .extend({
+    service: z.literal('vector-tile'),
+    url: z
+      .string()
+      .regex(/\/[Vv]ector[Tt]ile[Ss]erver\/?$/, 'must end in VectorTileServer')
+      .meta({ description: 'VectorTileServer URL, with nothing after `VectorTileServer`. Its tiles must be in Web Mercator.' }),
+  })
+  .meta({
+    description:
+      "ArcGIS vector tile service, drawn with the service's own style, icons and fonts. Good for data too big for a feature service. Visibility, transparency, zoom to extent and zoom range only: no symbology, labels, popups or filters, and it's only in the legend if you write a `legend`. The style's background color isn't drawn.",
+    see: `${LAYERS_DOCS}#esri`,
+  })
+
 export const esriLayerSchema = z.discriminatedUnion('service', [
   esriFeatureLayerSchema,
   esriDynamicLayerSchema,
   esriTiledLayerSchema,
+  esriVectorTileLayerSchema,
 ])
 
 export const geoParquetLayerSchema = layerBase

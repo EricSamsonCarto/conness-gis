@@ -13,7 +13,7 @@ export const OPACITY_PROPS: Record<string, string[]> = {
   fill: ['fill-opacity'],
   line: ['line-opacity'],
   circle: ['circle-opacity', 'circle-stroke-opacity'],
-  symbol: ['text-opacity'],
+  symbol: ['text-opacity', 'icon-opacity'],
   raster: ['raster-opacity'],
 }
 
@@ -22,8 +22,12 @@ export const OPACITY_PROPS: Record<string, string[]> = {
 const opacityBases = new Map<string, Record<string, unknown>>()
 
 // zoom expressions must stay top-level, so they can't be wrapped
+// Esri's older { stops } form is scaled stop by stop
 export function scaled(base: unknown, multiplier: number): unknown {
   if (typeof base === 'number') return base * multiplier
+  if (base && typeof base === 'object' && 'stops' in base) {
+    return { ...base, stops: (base.stops as [number, unknown][]).map(([zoom, v]) => [zoom, scaled(v, multiplier)]) }
+  }
   if (JSON.stringify(base).includes('["zoom"]')) return base
   return ['*', base, multiplier]
 }
