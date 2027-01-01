@@ -194,6 +194,8 @@ test('guessKind: by extension, then Esri URL shapes, else a tile server', () => 
   assert.equal(guessKind('a.parquet'), 'geoparquet')
   assert.equal(guessKind('https://s.arcgis.com/x/FeatureServer/0'), 'esri-feature')
   assert.equal(guessKind('https://s.arcgis.com/x/MapServer'), 'esri-dynamic')
+  assert.equal(guessKind('https://s.arcgis.com/x/VectorTileServer'), 'esri-vector-tile')
+  assert.equal(guessKind('https://s.arcgis.com/x/VectorTileServer/?f=json'), 'esri-vector-tile')
   assert.equal(guessKind('https://tiles.example.com/{z}/{x}/{y}.pbf'), 'tiles')
 })
 
@@ -220,6 +222,7 @@ test('kindOf: the most specific kind whose fields match', () => {
   assert.equal(kindOf({ type: 'pmtiles', url: 'a.pmtiles' }), 'pmtiles')
   assert.equal(kindOf({ type: 'pmtiles', raster: true }), 'pmtiles-raster')
   assert.equal(kindOf({ type: 'esri', service: 'dynamic' }), 'esri-dynamic')
+  assert.equal(kindOf({ type: 'esri', service: 'vector-tile' }), 'esri-vector-tile')
   assert.equal(kindOf({ type: 'nope' }), undefined)
 })
 

@@ -187,6 +187,7 @@ export const LAYER_KINDS: Record<string, { label: string; fields: Record<string,
   'esri-feature': { label: 'Esri feature service', fields: { type: 'esri', service: 'feature' } },
   'esri-dynamic': { label: 'Esri map service', fields: { type: 'esri', service: 'dynamic' } },
   'esri-tiled': { label: 'Esri tiled service', fields: { type: 'esri', service: 'tiled' } },
+  'esri-vector-tile': { label: 'Esri vector tile service', fields: { type: 'esri', service: 'vector-tile' } },
 }
 
 // by its fixed fields, the kinds with more of them first
@@ -205,6 +206,7 @@ export function guessKind(source: string): string {
   if (bare.endsWith('.parquet') || bare.endsWith('.geoparquet')) return 'geoparquet'
   if (/\/featureserver\/\d+\/?$/.test(bare)) return 'esri-feature'
   if (/\/mapserver\/?$/.test(bare)) return 'esri-dynamic'
+  if (/\/vectortileserver\/?$/.test(bare)) return 'esri-vector-tile'
   return 'tiles'
 }
 

@@ -4,13 +4,26 @@ import type {
   FilterSpecification,
 } from 'maplibre-gl'
 import { baseFilterFor } from './loaders/sublayers'
+import { narrowZooms, type ZoomRange } from './esriVectorTile'
 import { getPaint, OPACITY_PROPS, opacityBasesFor, scaled, setPaint } from './opacity'
 
 // -shadow is Draw's drop shadow, it hides with Drawings
 const SUBLAYER_SUFFIXES = ['-fill', '-outline', '-line', '-point', '-label', '-raster', '-shadow'] as const
 
+// layers whose service brings its own style, under the style's ids. their
+// zooms are the style's, which a zoom range only narrows
+const styleLayers = new Map<string, ({ id: string } & ZoomRange)[]>()
+
+export function recordStyleLayers(layerId: string, layers: ({ id: string } & ZoomRange)[]): void {
+  if (layers.length > 0) styleLayers.set(layerId, layers)
+  else styleLayers.delete(layerId)
+}
+
 function sublayerIds(layerId: string): string[] {
-  return SUBLAYER_SUFFIXES.map((suffix) => `${layerId}${suffix}`)
+  return [
+    ...SUBLAYER_SUFFIXES.map((suffix) => `${layerId}${suffix}`),
+    ...(styleLayers.get(layerId) ?? []).map((l) => l.id),
+  ]
 }
 
 // labels toggle separately, includeLabel is for Draw's text drawings
@@ -36,8 +49,14 @@ export function setLayerZoomRange(
   max: number | undefined,
   labelMin: number | undefined,
 ): void {
+  const own = new Map(styleLayers.get(layerId)?.map((l) => [l.id, l]))
   for (const id of sublayerIds(layerId)) {
     if (!map.getLayer(id)) continue
+    const zooms = own.get(id)
+    if (zooms) {
+      map.setLayerZoomRange(id, ...narrowZooms(zooms, min, max))
+      continue
+    }
     const from = id.endsWith('-label') ? Math.max(labelMin ?? 0, min ?? 0) : (min ?? 0)
     map.setLayerZoomRange(id, from, max ?? 24)
   }

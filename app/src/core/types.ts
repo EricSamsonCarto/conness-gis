@@ -58,6 +58,7 @@ export type FlatGeobufLayer = In<typeof layers.flatGeobufLayerSchema>
 export type EsriFeatureLayer = In<typeof layers.esriFeatureLayerSchema>
 export type EsriDynamicLayer = In<typeof layers.esriDynamicLayerSchema>
 export type EsriTiledLayer = In<typeof layers.esriTiledLayerSchema>
+export type EsriVectorTileLayer = In<typeof layers.esriVectorTileLayerSchema>
 export type EsriLayer = In<typeof layers.esriLayerSchema>
 export type GeoParquetLayer = In<typeof layers.geoParquetLayerSchema>
 export type LayerConfig = In<typeof layers.layerConfigSchema>
