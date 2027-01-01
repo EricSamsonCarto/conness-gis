@@ -37,6 +37,7 @@ import { InfoLabel } from '../settings/InfoTip'
 import { Block, ControlRow, Gone, PanelButton, PanelLink, PanelNote, PanelSection, PlainRow, ProblemText, TEXT_LINK } from './parts'
 import type { Entry } from '../settings/settingsMap'
 import { SortableList } from './SortableList'
+import { StyleBuilder } from './StyleBuilder'
 import { button } from '../ui'
 
 // screens that show lists from the project rather than mapped settings
@@ -790,7 +791,7 @@ function useStyleTarget(param: string) {
 type Symbology = { kind: 'simple' | 'raw' | 'ref'; name?: string; description?: string } & Json
 
 const STYLE_HELP =
-  "How the layer is drawn. Simple: one color plus size, stroke and opacity, set here. A named style comes from the project's symbology.json, where colors by category or by number range are written. Change it in that file and every layer using it updates. Custom (raw) is MapLibre paint written into this layer in layers.json. Edit it there."
+  "How the layer is drawn. Simple: one color plus size, stroke and opacity, set here. A named style comes from the project's symbology.json. By category and By number write one there, and you can write your own. Every layer using a named style updates when it changes. Custom (raw) is MapLibre paint written into this layer in layers.json. Edit it there."
 
 // none where a style is optional, Simple, and symbology.json's entries
 function StyleScreen({ param }: { param: string }) {
@@ -799,6 +800,7 @@ function StyleScreen({ param }: { param: string }) {
   const [pending, setPending] = useState<string | null>(null)
   if (!target) return <Gone>This layer is no longer in layers.json.</Gone>
   const { layer, layers, sourceLayer, base, geometry } = target
+  const layerName = sourceLayer?.name ?? sourceLayer?.sourceLayer ?? layer.name ?? layer.id
   const path = `${base}.symbology`
   const style = valueAt(files, path) as Symbology | undefined
   const named = Object.entries((files.symbology ?? {}) as Record<string, unknown>).filter(([name]) => name !== '$schema') as [string, Symbology][]
@@ -817,8 +819,8 @@ function StyleScreen({ param }: { param: string }) {
   return (
     <>
       <PanelNote>
-        Simple styles are set here. For colors by category or by number range, add a named style to
-        app/projects/{project}/symbology.json, then pick it from Style.{' '}
+        Simple styles are set here. By category and By number color the layer from one of its columns. You can also write a
+        named style in app/projects/{project}/symbology.json and pick it from Style.{' '}
         <a href="https://conness-gis.com/configuration/symbology/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-fg">
           How to write one
         </a>
@@ -836,10 +838,19 @@ function StyleScreen({ param }: { param: string }) {
           />
         </ControlRow>
       </Block>
+      <Block gap={1}>
+        {(['category', 'number'] as const).map((mode) => (
+          <PanelLink
+            key={mode}
+            nested
+            entry={{ panel: `style-by-${mode}:${param}`, label: `By ${mode}`, title: `By ${mode} – ${layerName}`, screen: `style-by-${mode}`, param, sections: [] }}
+          />
+        ))}
+      </Block>
       {style?.kind === 'simple' && (
         <PanelSection nested section={{ settings: simpleFields(geometry).map(([key, label]) => ({ path: `${path}.${key}`, label })) }} />
       )}
-      <LegendBlock base={base} name={sourceLayer?.name ?? sourceLayer?.sourceLayer ?? layer.name ?? layer.id} color={style?.kind === 'simple' ? (style.color as string) : undefined} layerLevel={sourceLayer === undefined} />
+      <LegendBlock base={base} name={layerName} color={style?.kind === 'simple' ? (style.color as string) : undefined} layerLevel={sourceLayer === undefined} />
       <Modal
         open={pending !== null}
         title="Replace this style?"
@@ -857,6 +868,13 @@ function StyleScreen({ param }: { param: string }) {
       </Modal>
     </>
   )
+}
+
+function StyleBuilderScreen({ mode, param }: { mode: 'category' | 'number'; param: string }) {
+  const target = useStyleTarget(param)
+  if (!target) return <Gone>This layer is no longer in layers.json.</Gone>
+  const { layer, sourceLayer, base, geometry } = target
+  return <StyleBuilder mode={mode} layerId={layer.id} sourceLayer={sourceLayer?.sourceLayer} url={layer.url} base={base} geometry={geometry} />
 }
 
 type LegendEntry = { label: string; color: string }
@@ -2198,6 +2216,10 @@ export function CustomScreen({ entry }: { entry: PanelEntry }) {
       return <LayerGroupScreen name={entry.param!} />
     case 'layer-style':
       return <StyleScreen param={entry.param!} />
+    case 'style-by-category':
+      return <StyleBuilderScreen mode="category" param={entry.param!} />
+    case 'style-by-number':
+      return <StyleBuilderScreen mode="number" param={entry.param!} />
     case 'layer-labels':
       return <LabelsScreen param={entry.param!} />
     case 'source-layer':
