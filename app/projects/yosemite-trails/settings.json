@@ -17,7 +17,8 @@
       "zoomToFeature": true,
       "width": 250,
       "maxWidth": 400,
-      "height": 220
+      "height": 220,
+      "clickTolerance": 5
     }
   },
   "map": {
@@ -29,7 +30,8 @@
     "minZoom": 9.5,
     "maxZoom": 14,
     "bearing": -155.2,
-    "pitch": 60
+    "pitch": 60,
+    "urlPosition": true
   },
   "commercialUse": false,
   "mapControls": {

@@ -2,11 +2,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { overtureUrl, releasesNewestFirst, remoteDataUrls, withOvertureRelease } from './demo-urls.ts'
 
-const link = (release: string) => ({ rel: 'child', href: `https://stac.overturemaps.org/${release}/catalog.json` })
+const listing = (...releases: string[]) =>
+  `<ListBucketResult><Prefix>tiles/</Prefix>${releases.map((r) => `<CommonPrefixes><Prefix>tiles/${r}/</Prefix></CommonPrefixes>`).join('')}</ListBucketResult>`
 
-test('releases come newest first, whatever order the catalog lists them in', () => {
-  const catalog = { links: [{ rel: 'root', href: 'https://stac.overturemaps.org/catalog.json' }, link('2026-11-18.0'), link('2026-12-16.0'), link('2026-12-16.1'), { rel: 'alternate', href: './latest.ddb' }] }
-  assert.deepEqual(releasesNewestFirst(catalog), ['2026-12-16.1', '2026-12-16.0', '2026-11-18.0'])
+test('releases come newest first, whatever order the bucket lists them in', () => {
+  assert.deepEqual(releasesNewestFirst(listing('2026-11-18.0', '2026-12-16.1', '2026-12-16.0')), ['2026-12-16.1', '2026-12-16.0', '2026-11-18.0'])
+})
+
+test('a listing without releases gives none', () => {
+  assert.deepEqual(releasesNewestFirst(listing()), [])
 })
 
 test('the places file lives under the release date', () => {

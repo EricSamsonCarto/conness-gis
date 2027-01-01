@@ -5,26 +5,23 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const LAYERS = new URL('../projects/demo/layers.json', import.meta.url)
-const STAC_ROOT = 'https://stac.overturemaps.org/catalog.json'
-const OVERTURE_TILES = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles'
+const OVERTURE_BUCKET = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com'
+// Overture's STAC catalog comes back empty on GitHub's runners
+const OVERTURE_RELEASES = `${OVERTURE_BUCKET}/?list-type=2&prefix=tiles/&delimiter=/`
 const OVERTURE_URL = /(overturemaps-extras-us-west-2\.s3\.us-west-2\.amazonaws\.com\/tiles\/)(\d{4}-\d{2}-\d{2}\.\d+)(\/places\.pmtiles)/
 // data files only: Esri services and tile templates answer differently
 const DATA_FILE = /\.(pmtiles|geojson|fgb|parquet|json)$/i
 const ORIGIN = 'https://example.com'
 
-type StacLink = { rel: string; href: string }
-
-// release names, newest first. STAC lists them oldest first, with the newest marked `latest`
-export function releasesNewestFirst(catalog: { links: StacLink[] }): string[] {
-  return catalog.links
-    .filter((l) => l.rel === 'child')
-    .map((l) => /\/(\d{4}-\d{2}-\d{2}\.\d+)\/catalog\.json$/.exec(l.href)?.[1])
-    .filter((r): r is string => Boolean(r))
+// release names from the bucket's XML listing, newest first
+export function releasesNewestFirst(listing: string): string[] {
+  return [...listing.matchAll(/<Prefix>tiles\/(\d{4}-\d{2}-\d{2}\.\d+)\/<\/Prefix>/g)]
+    .map((m) => m[1])
     .sort()
     .reverse()
 }
 
-export const overtureUrl = (release: string) => `${OVERTURE_TILES}/${release}/places.pmtiles`
+export const overtureUrl = (release: string) => `${OVERTURE_BUCKET}/tiles/${release}/places.pmtiles`
 
 // the layers file's text with the Overture date swapped, else null when it has no Overture URL
 export function withOvertureRelease(text: string, release: string): string | null {
@@ -65,12 +62,13 @@ export async function problemWith(url: string): Promise<string | null> {
   return 'failed'
 }
 
-// the newest release that has a places file already, so a catalog ahead of the tiles doesn't break the demo
+// the newest release that has a places file already, so a release still uploading doesn't break the demo
 async function newestOvertureRelease(): Promise<string | null> {
-  const catalog = (await (await fetch(STAC_ROOT, { signal: AbortSignal.timeout(20_000) })).json()) as { links: StacLink[] }
-  for (const release of releasesNewestFirst(catalog)) {
+  const res = await fetch(OVERTURE_RELEASES, { signal: AbortSignal.timeout(20_000) })
+  if (!res.ok) throw new Error(`Overture's release listing answers ${res.status}`)
+  for (const release of releasesNewestFirst(await res.text())) {
     if ((await problemWith(overtureUrl(release))) === null) return release
-    console.warn(`Overture ${release} is in the catalog but its places file isn't usable yet, trying the one before it`)
+    console.warn(`Overture ${release} is in the bucket but its places file isn't usable yet, trying the one before it`)
   }
   return null
 }
@@ -80,8 +78,10 @@ async function main() {
   if (process.argv.includes('--update')) {
     const release = await newestOvertureRelease()
     const next = release && withOvertureRelease(text, release)
-    if (!release) console.error('No Overture release with a places file was found.')
-    else if (next === null) console.error("The demo's layers.json has no Overture places URL to update.")
+    if (!release) {
+      console.error('No Overture release with a places file was found.')
+      process.exitCode = 1
+    } else if (next === null) console.error("The demo's layers.json has no Overture places URL to update.")
     else if (next !== text) {
       fs.writeFileSync(LAYERS, next)
       text = next
