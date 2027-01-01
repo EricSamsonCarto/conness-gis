@@ -47,15 +47,15 @@ test('typeText writes a type the way the docs do', () => {
   assert.equal(type(z.custom(() => true)), undefined)
 })
 
-test('settingsTable: required, default and defaultText, escaped pipes, links and nested objects', () => {
+test('settingsTable: required, default and defaultText, pipes, links and nested objects', () => {
   const table = settingsTable(objectAt(schemas, 'settings:box'), 'settings:box', 'configuration/page.md')
   assert.equal(
     table,
     [
       '| Field | Type | Default | Description |',
       '|---|---|---|---|',
-      '| `size` | `number \\| "auto"` | `3` | How big. `a\\|b` too |',
-      '| `side` | `"left" \\| "right"` | required | Which side ([more](../widgets/box.md#side)) |',
+      '| `size` | <code>number &#124; "auto"</code> | `3` | How big. <code>a&#124;b</code> too |',
+      '| `side` | <code>"left" &#124; "right"</code> | required | Which side ([more](../widgets/box.md#side)) |',
       '| `color` | `string` | `theme.color` |  |',
       '| `inner` | `object` | none | Nested |',
     ].join('\n'),
@@ -63,6 +63,24 @@ test('settingsTable: required, default and defaultText, escaped pipes, links and
   // on the page it points at, only the anchor
   assert.match(settingsTable(objectAt(schemas, 'settings:box'), 'settings:box', 'widgets/box.md'), /\(\[more\]\(#side\)\)/)
   assert.throws(() => settingsTable(objectAt(schemas, 'settings:loose'), 'settings:loose', 'a.md'), /settings:loose.*what/)
+})
+
+test('settingsTable: a pipe never splits a cell or brings a backslash, and the code around it stays as written', () => {
+  const table = settingsTable(
+    node(
+      z.strictObject({
+        kind: z.enum(['a_b', '*', '<x>&', 'c|d']).meta({ description: 'Plain | pipe, `x|y` and `no_pipe`.', default: 'c|d' }),
+        mode: z.enum(['a', 'b']).array().optional().meta({ defaultText: 'a | b' }),
+      }),
+    ),
+    'settings:x',
+    'a.md',
+  )
+  assert.ok(!table.includes('\\|'), table)
+  for (const row of table.split('\n')) assert.equal(row.split('|').length, 6, row)
+  assert.ok(table.includes('<code>"a&#95;b" &#124; "&#42;" &#124; "&lt;x&gt;&amp;" &#124; "c&#124;d"</code>'), table)
+  assert.ok(table.includes('Plain &#124; pipe, <code>x&#124;y</code> and `no_pipe`'), table)
+  assert.ok(table.includes('| <code>("a" &#124; "b")[]</code> | a &#124; b |'), table)
 })
 
 test('settingsTable: rows follow the order the schema lists its fields in', () => {
@@ -113,6 +131,15 @@ test('updateDocs: check names the page and the command and leaves the file alone
 test("the docs' settings tables match the schemas", () => {
   const stale = updateDocs(projectSchemas(), { check: true })
   assert.equal(stale.length, 0, staleMessage(stale))
+})
+
+test('no table in the docs has a \\|, which the site would show with its backslash', () => {
+  const docs = path.resolve(import.meta.dirname, '../../docs/docs')
+  const pages = fs.readdirSync(docs, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.md'))
+  const found = pages.flatMap((page) =>
+    fs.readFileSync(path.join(docs, page), 'utf8').split('\n').flatMap((line, i) => (/^\s*\|.*\\\|/.test(line) ? [`${page}:${i + 1}`] : [])),
+  )
+  assert.deepEqual(found, [], 'write it as <code>"a" &#124; "b"</code>')
 })
 
 test('every setting has a type a table can show', () => {

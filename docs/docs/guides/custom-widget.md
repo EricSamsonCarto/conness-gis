@@ -83,7 +83,7 @@ export interface WidgetManifest {
 | `description` | `string` | Optional tooltip text |
 | `icon` | `string` | The launcher icon (an imported SVG) |
 | `icons` | per-surface map | A different icon shape for one surface (below). Rarely needed |
-| `surfaces` | `('top-bar' \| 'side-panel' \| 'floating')[]` | Surfaces the widget can be placed on |
+| `surfaces` | <code>('top-bar' &#124; 'side-panel' &#124; 'floating')[]</code> | Surfaces the widget can be placed on |
 | `defaults` | `WidgetDefaults` | Default placement options (below) |
 | `component` | `ComponentType` | Your React component, usually lazy (above) |
 | `mobileComponent` | `ComponentType` | Optional. The [phone view](#phone-version), shown in place of `component` in the phone layout |
@@ -101,7 +101,7 @@ defaults: { panelWidth: 320, hasUI: true, chromeless: false, stayOnMobile: false
 | `chromeless` | `boolean` | `false` | Floating only. No title bar; the widget fills its pop-out. Search uses this |
 | `stayOnMobile` | `boolean` | `false` | Floating only. On phones, keep the widget's button over the map and open it there, instead of in the bottom sheet |
 | `alwaysOnMap` | `boolean` | `false` | Floating only. Like `stayOnMobile`, but a placement can't turn it off, and the editor hides the Stay on mobile row. Search uses this, since its bar only makes sense beside its button |
-| `opens` | `'sideways' \| 'vertically'` | by corner | Floating only. Which way the pop-out opens from its button: toward the middle of the map, or straight down (top corners) / up (bottom corners). Unset: `sideways` in a vertical corner, `vertically` in a horizontal one. Search sets `sideways`, since its bar is horizontal |
+| `opens` | <code>'sideways' &#124; 'vertically'</code> | by corner | Floating only. Which way the pop-out opens from its button: toward the middle of the map, or straight down (top corners) / up (bottom corners). Unset: `sideways` in a vertical corner, `vertically` in a horizontal one. Search sets `sideways`, since its bar is horizontal |
 
 ## Surfaces
 
@@ -128,7 +128,7 @@ Each placement is a `WidgetPlacement`:
 | `header` | object | top-bar / side-panel / floating | Title bar settings for this placement (`showTitle`, `showDivider`, `titleColor`). On the side rail, `"showTitle": false` hides the panel's whole header bar |
 | `order` | `number` | floating | Position within the corner (below) |
 | `stayOnMobile` | `boolean` | floating | Overrides the manifest default, unless the manifest sets `alwaysOnMap` |
-| `opens` | `"sideways" \| "vertically"` | floating | Overrides the manifest default (see `defaults` above) |
+| `opens` | <code>"sideways" &#124; "vertically"</code> | floating | Overrides the manifest default (see `defaults` above) |
 
 In the editor, these are rows in the widget's block under **Widgets**: Panel width, Opens and Stay on mobile where they apply, and Show title and Show divider for `header`. `order` is set by dragging in **Arrange corners** (Map Controls), and the order of the top bar, side rail and mobile carousel in **Reorder widgets**.
 
@@ -285,7 +285,7 @@ The kit ships a small UI library in `app/src/ui/`, imported as `@/ui/...`. The b
 
 | Import | What it is |
 |---|---|
-| `@/ui/icons` | In-widget glyphs: `TrashIcon` (deletes data), `CloseIcon` (the X, dismisses), `EditNameIcon` (rename), `DownloadIcon`, `CopyIcon`, `CheckIcon`, `ChevronIcon` (`direction="right" \| "down" \| "left"`), `EyeIcon` / `EyeOffIcon`, `CheckboxIcon` (`state`), `FilterIcon`, `KebabIcon`, `ZoomToExtentIcon`, `ExternalLinkIcon`. They use `currentColor`, so color them through the button's text color |
+| `@/ui/icons` | In-widget glyphs: `TrashIcon` (deletes data), `CloseIcon` (the X, dismisses), `EditNameIcon` (rename), `DownloadIcon`, `CopyIcon`, `CheckIcon`, `ChevronIcon` (<code>direction="right" &#124; "down" &#124; "left"</code>), `EyeIcon` / `EyeOffIcon`, `CheckboxIcon` (`state`), `FilterIcon`, `KebabIcon`, `ZoomToExtentIcon`, `ExternalLinkIcon`. They use `currentColor`, so color them through the button's text color |
 | `@/ui/IconButton` | An icon-only button. `label` becomes its aria-label and tooltip; `variant` is `default`, `danger` or `primary` |
 | `@/ui/ActionButton` | A labeled button, with an icon before the text if you want one. `variant` is `danger` (Clear All), `save`, `success` or `neutral` (Download, Copy) |
 | `@/ui/ToolButtonGrid` | A two-column grid of map tools with an active state, as in Draw and Measure. `row` puts the tools on one line for phones, each as wide as its label, wrapping on the narrowest screens. There a tool shows its `shortLabel` if it has one |

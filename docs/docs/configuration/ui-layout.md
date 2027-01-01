@@ -36,9 +36,9 @@ Sets which side of the desktop layout each region sits on, the side rail's sizes
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `sideRailSide` | `"left" \| "right"` | `"left"` | Side of the side rail (icon strip and slide-out panel) |
-| `topBarPanelSide` | `"left" \| "right"` | opposite `sideRailSide` | Side a top-bar widget's panel opens on. Only needed when the side rail has no widgets |
-| `topBarWidgetsSide` | `"left" \| "right"` | `"right"` | Side of the top-bar widget buttons. The logo, title and info button take the other side |
+| `sideRailSide` | <code>"left" &#124; "right"</code> | `"left"` | Side of the side rail (icon strip and slide-out panel) |
+| `topBarPanelSide` | <code>"left" &#124; "right"</code> | opposite `sideRailSide` | Side a top-bar widget's panel opens on. Only needed when the side rail has no widgets |
+| `topBarWidgetsSide` | <code>"left" &#124; "right"</code> | `"right"` | Side of the top-bar widget buttons. The logo, title and info button take the other side |
 | `showInfo` | `boolean` | `true` | Show the info (ⓘ) button in the top bar |
 | `showBranding` | `boolean` | `true` | Show the logo and title |
 | `showTopBar` | `boolean` | `true` | Show the top bar, with its title, logo, info button and widgets |
@@ -50,7 +50,7 @@ Sets which side of the desktop layout each region sits on, the side rail's sizes
 | `sideRailIconSize` | `number` | `20` | Size (px) of the side-rail widget icons. Each button is the icon plus 12px of padding |
 | `sideRailChevronSize` | `number` | `16` | Size (px) of the side panel's collapse chevron |
 | `sideRailShadow` | object | none | Shadow beside the side rail, over the map only. Same fields as the [top bar's](#shadows) |
-| `mobileWidgetBar` | `"top" \| "bottom"` | `"top"` | Where the widget buttons sit in the [mobile layout](#mobile-uimobile). `"bottom"` gives them their own bar under the map, where thumbs reach |
+| `mobileWidgetBar` | <code>"top" &#124; "bottom"</code> | `"top"` | Where the widget buttons sit in the [mobile layout](#mobile-uimobile). `"bottom"` gives them their own bar under the map, where thumbs reach |
 
 The strip is 48px wide by default, so icons above about 36px crowd it. To fit bigger icons, raise `sideRailStripWidth` past 48.
 
@@ -72,7 +72,7 @@ On narrow screens the title shortens with an ellipsis (hover shows it in full), 
 | `titleSize` | `number` | `18` | The app title's text size (px) |
 | `mobileTitleSize` | `number` | `16` | The app title's text size in the [mobile layout](#mobile-uimobile) |
 | `mobileVisibleCount` | `number` | `3` | How many widget buttons the mobile carousel shows at once |
-| `mobileCarouselMode` | `"step" \| "paged"` | `"step"` | `"step"` moves one widget per arrow click; `"paged"` moves a full window |
+| `mobileCarouselMode` | <code>"step" &#124; "paged"</code> | `"step"` | `"step"` moves one widget per arrow click; `"paged"` moves a full window |
 | `mobileHeight` | `number` | `height`, or `45` with the widget bar at the bottom | Top-bar height in the [mobile layout](#mobile-uimobile). Below 45 the bar looks cramped |
 | `shadow` | object | none | Shadow cast onto the map (see [Shadows](#shadows)) |
 

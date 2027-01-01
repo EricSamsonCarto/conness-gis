@@ -96,6 +96,14 @@ function defaultText(node: Node, required: boolean): string {
   return node.defaultText ?? 'none'
 }
 
+// a | would end the table cell. GitHub reads \| in backticks as a pipe but the docs site shows the
+// backslash, and neither decodes &#124; there, so code with a pipe is written as <code>
+const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '|': '&#124;', '*': '&#42;', _: '&#95;' }
+const cellText = (text: string) =>
+  text
+    .replace(/`([^`]*\|[^`]*)`/g, (_, code: string) => `<code>${code.replace(/[&<>|*_]/g, (c) => ENTITIES[c])}</code>`)
+    .replaceAll('|', ENTITIES['|'])
+
 // one row per field, in the schema's order. a nested object is one row too, its own fields go in a table of their own
 export function settingsTable(object: Node, target: string, page: string): string {
   const rows = Object.entries(object.properties ?? {}).map(([key, node]) => {
@@ -104,7 +112,7 @@ export function settingsTable(object: Node, target: string, page: string): strin
     const description = (node.description ?? '').replace(/\s+/g, ' ').replace(/(?<!\.)\.$/, '')
     return [`\`${key}\``, `\`${type}\``, defaultText(node, !!object.required?.includes(key)), description + moreLink(node.see, page)]
   })
-  const line = (cells: string[]) => `| ${cells.map((c) => c.replaceAll('|', '\\|')).join(' | ')} |`
+  const line = (cells: string[]) => `| ${cells.map(cellText).join(' | ')} |`
   return [line(['Field', 'Type', 'Default', 'Description']), '|---|---|---|---|', ...rows.map(line)].join('\n')
 }
 

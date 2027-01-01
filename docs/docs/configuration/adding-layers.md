@@ -37,12 +37,12 @@ Array order sets both the layer-list order and the draw order: the first layer d
 |---|---|---|---|
 | `id` | `string` | required | Unique across all layers |
 | `name` | `string` | required | Name in the layer list and legend |
-| `type` | `"geojson" \| "pmtiles" \| "tiles" \| "flatgeobuf" \| "esri" \| "geoparquet"` | required | Picks the loader |
+| `type` | <code>"geojson" &#124; "pmtiles" &#124; "tiles" &#124; "flatgeobuf" &#124; "esri" &#124; "geoparquet"</code> | required | Picks the loader |
 | `symbology` | object | none | How to draw it, including its opacity (see [Symbology](symbology.md)). Required for most types; optional for Esri. PMTiles and tile servers style each source layer instead |
 | `group` | `string` | none | Groups layers under one header in the layer list. Same name, same group |
 | `visible` | `boolean` | `true` | Visible at startup |
 | `minZoom` / `maxZoom` | `number` | MapLibre defaults | Zooms at which the layer draws. Separate from the camera limits in [Map & Camera](map-camera.md) |
-| `geometryType` | `"point" \| "line" \| "polygon"` | none | Sets the legend swatch shape and which geometries draw. Leave it out for mixed geometry. PMTiles detects it when the archive records it |
+| `geometryType` | <code>"point" &#124; "line" &#124; "polygon"</code> | none | Sets the legend swatch shape and which geometries draw. Leave it out for mixed geometry. PMTiles detects it when the archive records it |
 | `label` | object | none | Text labels (see [Labels](#labels)) |
 | `popup` | object or `false` | none (off) | Feature popups (see [Popups](popups.md)) |
 | `hideFromLegend` | `boolean` | `false` | Keep the layer on the map and in the layer list, but out of the legend. Works with any symbology |
@@ -97,7 +97,7 @@ With `duckdb`, keep the file in your project's `layers/`. DuckDB's GeoJSON reade
 | `url` | `string` | Path to a `.pmtiles` archive, local or remote |
 | `sourceLayers` | list | Which source layers to draw, in draw order (first on top), each with its own style. Leave it out (or `[]`) to draw every source layer in the archive, in automatic colors |
 | `collapsed` | `boolean` | Whether the expandable layer-list row starts collapsed. Default `true`. Only used with two or more source layers |
-| `encoding` | `"mvt" \| "mlt"` | Tile format. Set `"mlt"` for a [MapLibre Tiles](https://maplibre.org/maplibre-tile-spec/) archive. Default `"mvt"` |
+| `encoding` | <code>"mvt" &#124; "mlt"</code> | Tile format. Set `"mlt"` for a [MapLibre Tiles](https://maplibre.org/maplibre-tile-spec/) archive. Default `"mvt"` |
 | `raster` | `boolean` | `true` for an archive of images; see [Raster PMTiles](#raster-pmtiles) |
 
 How it shows depends on how many source layers it draws:
@@ -114,7 +114,7 @@ Each `sourceLayers` entry names a source layer and styles it. The archive layer 
 | `sourceLayer` | `string` | Name of the layer inside the archive (required) |
 | `name` | `string` | Name in the layer list and legend, with two or more source layers. Default: `sourceLayer` |
 | `symbology` | object | Its style |
-| `geometryType` | `"point" \| "line" \| "polygon"` | Leave it out to detect it, or to draw mixed geometry |
+| `geometryType` | <code>"point" &#124; "line" &#124; "polygon"</code> | Leave it out to detect it, or to draw mixed geometry |
 | `legend` | object | What the legend shows for this source layer (see [Custom legend](#custom-legend)) |
 | `label`, `popup`, `visible`, `minZoom`, `maxZoom` | | Same as the [common fields](#common-fields-every-layer-type) |
 
@@ -202,7 +202,7 @@ An archive of images (PNG, JPEG, WebP or AVIF tiles: imagery, scanned maps, hill
 |---|---|---|---|
 | `raster` | `true` | | Marks the tiles as images |
 | `rasterOpacity` | `number` | `1` | Starting opacity, 0 to 1 |
-| `tileSize` | `256 \| 512` | `512` | Tile size in pixels. The archive doesn't record it, and a wrong value draws the imagery at half or double scale |
+| `tileSize` | <code>256 &#124; 512</code> | `512` | Tile size in pixels. The archive doesn't record it, and a wrong value draws the imagery at half or double scale |
 
 A raster archive draws below every vector layer and stays sharp past its last zoom, because MapLibre keeps scaling the last tiles up. It supports visibility, transparency and Zoom to Extent only: there's no symbology, popup or legend entry. The demo's `flowers-raster` layer is one.
 
@@ -246,7 +246,7 @@ A **template** has no metadata, so it must list its `sourceLayers` (without them
 | `minTileZoom` | `number` | `0` | Templates only: lowest zoom the server has tiles for |
 | `maxTileZoom` | `number` | `14` | Templates only: highest zoom the server has tiles for. Past it MapLibre scales the last tiles up instead of requesting tiles that don't exist |
 | `attribution` | `string` | none | Templates only: attribution text or HTML |
-| `encoding` | `"mvt" \| "mlt"` | `"mvt"` | Tile format. A TileJSON that declares MapLibre Tiles works on its own |
+| `encoding` | <code>"mvt" &#124; "mlt"</code> | `"mvt"` | Tile format. A TileJSON that declares MapLibre Tiles works on its own |
 
 Vector tile servers work like PMTiles archives: `sourceLayers` (each with its own style), `collapsed`, the expandable row for two or more source layers, automatic colors, draw order, popups and the legend all behave as described under [PMTiles](#pmtiles).
 
@@ -274,7 +274,7 @@ Tile server layers can't be filtered or exported, since only the tiles in view a
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `url` | `string` | none | Path to a `.fgb` file, local or remote |
-| `bbox` | `"all" \| "dynamic"` | `"all"` | How to load it |
+| `bbox` | <code>"all" &#124; "dynamic"</code> | `"all"` | How to load it |
 
 - `"all"` reads the whole file into memory once. Fine for small and medium files; the size limits are the same as GeoJSON.
 - `"dynamic"` uses the file's spatial index to fetch only the features in view, and fetches again when the map moves. That's how to use a large remote `.fgb` (hundreds of MB or more) without downloading all of it.
@@ -417,7 +417,7 @@ Any vector layer can have text labels through a `label` block.
 | `haloColor` | `string` | `"#ffffff"` | Outline color, for legibility |
 | `haloWidth` | `number` | `1` | Outline width; 0 for none |
 | `minZoom` | `number` | the layer's | Earliest zoom at which labels can appear, so the geometry can show first. A label that doesn't fit still stays hidden (see below) |
-| `anchor` | `"center" \| "top-left" \| "top-right" \| "bottom-left" \| "bottom-right"` | `"center"` | Label position relative to the feature. Not used on line layers |
+| `anchor` | <code>"center" &#124; "top-left" &#124; "top-right" &#124; "bottom-left" &#124; "bottom-right"</code> | `"center"` | Label position relative to the feature. Not used on line layers |
 | `offset` | `number` | the text height | How far (px) a label at a corner sits from its feature, across and up or down. No effect on a centered label or a line layer |
 | `spacing` | `number` | `500` | Line layers only: px between repeats of the label along a line |
 | `allowOverlap` | `boolean` | `false` | Draw every label even where they collide. By default MapLibre drops colliding labels |
@@ -447,7 +447,7 @@ On a layer in `layers.json`:
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `column` | `string` | required | Feature property to filter on |
-| `kind` | `"categorical" \| "numeric"` | required | `categorical`: a checklist of the column's values, read from the data. `numeric`: one condition the user types in (`>`, `between`, …) |
+| `kind` | <code>"categorical" &#124; "numeric"</code> | required | `categorical`: a checklist of the column's values, read from the data. `numeric`: one condition the user types in (`>`, `between`, …) |
 | `label` | `string` | `column` | Name shown in the filter panel |
 
 Which layer types can be filtered:

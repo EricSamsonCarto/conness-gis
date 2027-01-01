@@ -23,7 +23,7 @@ The `map` block in your project's `settings.json` sets the starting view, camera
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `style` | `string \| object` | required | The starting basemap: a URL to a MapLibre style JSON, or an inline style object |
+| `style` | <code>string &#124; object</code> | required | The starting basemap: a URL to a MapLibre style JSON, or an inline style object |
 | `center` | `[number, number]` | required | Starting map center, `[lng, lat]` |
 | `zoom` | `number` | required | Starting zoom level |
 | `pitch` | `number` | `0` | Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views |
@@ -104,9 +104,9 @@ A `style` can also be an inline MapLibre style object instead of a URL (the demo
 |---|---|---|
 | `id` | `string` | Unique id, by convention `<name>-<source>` in kebab case (e.g. `positron-openfreemap`). Also the thumbnail filename (see [Basemap widget](../widgets/basemap.md#thumbnails)) |
 | `name` | `string` | Name in the switcher, by convention `Name (Source)` |
-| `style` | `string \| object` | Style URL or inline style object |
+| `style` | <code>string &#124; object</code> | Style URL or inline style object |
 | `thumbnail` | `string` | Optional: an image's name in the project's `basemap-images/` folder (or the catalog's), or an image URL. Omit to use the image named after `id` (see [Basemap widget](../widgets/basemap.md#thumbnails)) |
-| `license` | `"commercial-safe" \| "restricted"` | Omit for commercial-safe, the default. See [Commercial Use](commercial-use.md) |
+| `license` | <code>"commercial-safe" &#124; "restricted"</code> | Omit for commercial-safe, the default. See [Commercial Use](commercial-use.md) |
 
 A basemap only provides the map's look. If its style declares a `projection` or a `sky` (VersaTiles styles declare a globe projection), the kit ignores them, so switching basemaps never turns the globe on or off. The projection comes only from the `globe` block below and the [Globe control](map-controls.md).
 
@@ -158,7 +158,7 @@ It goes inside `map`. A speed of 6 degrees per second is about one turn a minute
 | `atmosphere` | `boolean` | `true` | A soft glow around the globe's edge |
 | `starsZoomCutoff` | `number` | `7.3` | Zoom above which stars and comets hide |
 | `spin` | object | none | Auto-spin, starting once the map has finished its first load. Leave it out for no spin |
-| `spin.direction` | `"east" \| "west"` | `"east"` | `"east"` matches Earth's real rotation |
+| `spin.direction` | <code>"east" &#124; "west"</code> | `"east"` | `"east"` matches Earth's real rotation |
 | `spin.speed` | `number` | `6` | Degrees of longitude per second |
 | `spin.continuous` | `boolean` | `false` | `false` pauses the spin on the first interaction or camera move, and it stays paused until the [`spin` button](map-controls.md#spin) plays it again. `true` pauses it while the user interacts and resumes a moment later. |
 

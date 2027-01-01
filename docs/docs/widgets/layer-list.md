@@ -75,7 +75,7 @@ A filter also limits Zoom to Extent, Export Data, [layer search](search.md) and 
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `toggleStyle` | `"eye" \| "checkbox"` | `"eye"` | The control that shows and hides layers |
+| `toggleStyle` | <code>"eye" &#124; "checkbox"</code> | `"eye"` | The control that shows and hides layers |
 | `actions` | object: `opacity`, `labels`, `zoomToExtent`, `filter`, `export`, `visibilityZoom` (each `boolean`) | all on except `visibilityZoom` | Which items appear in each row's menu. Labels only appears on layers with a `label` config, Filter only on layers that declare `filters`, Export Data only on `geojson` and `geoparquet` layers, and Zoom Range only on layers with a `minZoom` or `maxZoom` |
 | `rowClickToggle` | `boolean` | `true` | A click anywhere on a layer row toggles the layer, not only a click on the eye or checkbox. Group headers aren't affected |
 | `groupsCollapsedByDefault` | `boolean` | `true` | Whether layer groups start collapsed |

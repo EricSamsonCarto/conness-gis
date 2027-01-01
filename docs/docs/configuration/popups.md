@@ -30,10 +30,10 @@ On a [PMTiles](adding-layers.md#pmtiles) layer that draws several source layers,
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `trigger` | `"click" \| "hover"` | `"click"` | What opens a popup, a click or a hover, on every layer that doesn't set its own |
-| `position` | `"top-left" \| "top-right" \| "bottom-left" \| "bottom-right" \| "feature"` | `"bottom-left"` | Where the desktop popup opens: a map corner, or `"feature"` next to the clicked or hovered spot. Users can still drag it ([more](#next-to-the-feature)) |
+| `trigger` | <code>"click" &#124; "hover"</code> | `"click"` | What opens a popup, a click or a hover, on every layer that doesn't set its own |
+| `position` | <code>"top-left" &#124; "top-right" &#124; "bottom-left" &#124; "bottom-right" &#124; "feature"</code> | `"bottom-left"` | Where the desktop popup opens: a map corner, or `"feature"` next to the clicked or hovered spot. Users can still drag it ([more](#next-to-the-feature)) |
 | `displayType` | `string` | `"standard"` | Template name from the project's `popups.tsx` |
-| `height` | `number \| "auto"` | `300` | Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight` |
+| `height` | <code>number &#124; "auto"</code> | `300` | Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight` |
 | `maxHeight` | `number` | `500` | Tallest the popup gets: fitting its content (`"auto"`) or resized by the user |
 | `width` | `number` | `320` | Desktop popup width in px. On mobile the sheet is full width |
 | `maxWidth` | `number` | `440` | Widest a user can resize the popup, in px |
@@ -101,7 +101,7 @@ Add a `popup` block to a layer to turn its popups on.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `enabled` | `boolean` | `true` | Set `false` to turn the popup off but keep its config |
-| `trigger` | `"click" \| "hover"` | from `ui.popups` | Overrides the global trigger |
+| `trigger` | <code>"click" &#124; "hover"</code> | from `ui.popups` | Overrides the global trigger |
 | `position` | as `ui.popups.position` | from `ui.popups` | Overrides the global position |
 | `header` | `string` | layer name | Text of the bar along the top, with column placeholders (below) |
 | `title` | `string` | none | Column whose value is the popup's title |
@@ -168,8 +168,8 @@ Each template receives:
 | Prop | Type | Description |
 |---|---|---|
 | `feature` | `GeoJSON.Feature` | The clicked feature |
-| `fields` | `Record<string, string> \| null` | The layer's `fields`, or `null` to show every property |
-| `title` | `string \| undefined` | The title value (from `popup.title`) |
+| `fields` | <code>Record&lt;string, string&gt; &#124; null</code> | The layer's `fields`, or `null` to show every property |
+| `title` | <code>string &#124; undefined</code> | The title value (from `popup.title`) |
 | `layerId` / `layerName` | `string` | The feature's layer |
 
 Every new project ships three templates:

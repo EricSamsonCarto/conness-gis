@@ -25,8 +25,8 @@ Type `"` inside `colors` in VS Code to get the list of every token, with its rol
 |---|---|---|---|
 | `preset` | string | `"conness"` | The built-in palette: one of the presets below |
 | `colors` | object | none | Per-token overrides on top of the preset |
-| `widgetTitleColor` | `"text" \| "primary"` | `"text"` | Color of widget panel titles in the top-bar panel, the side panel and floating pop-outs. A placement's own `header.titleColor` wins |
-| `mapControlIcons` | `"black" \| "white"` | whichever reads on the buttons | Icons on the map's controls and the floating widget buttons. See [Map controls](#map-controls) |
+| `widgetTitleColor` | <code>"text" &#124; "primary"</code> | `"text"` | Color of widget panel titles in the top-bar panel, the side panel and floating pop-outs. A placement's own `header.titleColor` wins |
+| `mapControlIcons` | <code>"black" &#124; "white"</code> | whichever reads on the buttons | Icons on the map's controls and the floating widget buttons. See [Map controls](#map-controls) |
 
 Colors resolve the same way as every other setting in the kit:
 

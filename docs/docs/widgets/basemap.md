@@ -38,7 +38,7 @@ The list comes from the top-level [`basemaps`](../configuration/map-camera.md#ba
 |---|---|---|
 | `id` | `string` | Unique id, also used to find the thumbnail |
 | `name` | `string` | Name in the switcher |
-| `style` | `string \| StyleSpecification` | Style URL or inline style object |
+| `style` | <code>string &#124; StyleSpecification</code> | Style URL or inline style object |
 | `thumbnail` | `string` | Optional: an image's name in the project's `basemap-images/` folder (or the catalog's), or an image URL (see [Thumbnails](#thumbnails)) |
 
 [Basemaps](../configuration/map-camera.md#basemaps) has the full field list. A new project starts with five basemaps; the widget's catalog (`app/widgets/basemap/catalog.json`) has all 17, listed in the [default catalog](../configuration/map-camera.md#default-catalog). In the Conness editor, Basemap → Basemaps → Add basemap offers the catalog's basemaps a project doesn't have, or your own style URL.
@@ -83,7 +83,7 @@ The shading is drawn over the basemap and under your data, so your layers stay o
 | `showToggle` | `boolean` | `true` | Show the Hillshade switch in the widget. Turn it off to keep the shading always on (with `enabled`) or never offered |
 | `opacity` | `number` | `0.5` | How strong the shading is, 0 to 1. MapLibre's hillshade has no opacity of its own, so this scales the alpha of the three colors |
 | `exaggeration` | `number` | `0.5` | How much the shading exaggerates the terrain, 0 to 1 |
-| `method` | `"standard" \| "basic" \| "combined" \| "igor" \| "multidirectional"` | `"standard"` | MapLibre's shading method. `igor` keeps flat ground clear |
+| `method` | <code>"standard" &#124; "basic" &#124; "combined" &#124; "igor" &#124; "multidirectional"</code> | `"standard"` | MapLibre's shading method. `igor` keeps flat ground clear |
 | `highlightColor` | `string` | `"rgb(255, 255, 228)"` | Color of slopes facing the light |
 | `shadowColor` | `string` | `"rgb(114, 124, 131)"` | Color of slopes facing away |
 | `accentColor` | `string` | `"#000000"` | Color of the steepest slopes, with the `standard` method |
@@ -108,7 +108,7 @@ The Contours switch draws elevation lines with labels. It's in the same group as
 |---|---|---|---|
 | `enabled` | `boolean` | `false` | Turn the contours on when the app loads, even with no Basemap widget placed |
 | `showToggle` | `boolean` | `true` | Show the Contours switch in the widget |
-| `unit` | `"meters" \| "feet"` | `"meters"` | Unit of the intervals and labels |
+| `unit` | <code>"meters" &#124; "feet"</code> | `"meters"` | Unit of the intervals and labels |
 | `minZoom` | `number` | `10` | Zoom the lines appear from |
 | `labels` | `boolean` | `true` | Label the lines with their elevation and unit |
 | `labelMinZoom` | `number` | `minZoom` | Zoom the labels appear from |

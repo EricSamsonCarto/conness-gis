@@ -60,9 +60,9 @@ Every field is optional; `"draw": {}` (or no `draw` block) uses the defaults.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `tools` | `("point" \| "line" \| "polygon" \| "text")[]` | all four | Which tools to offer, in this order. An empty array means all |
+| `tools` | <code>("point" &#124; "line" &#124; "polygon" &#124; "text")[]</code> | all four | Which tools to offer, in this order. An empty array means all |
 | `defaultStyle` | `DrawDefaultStyle` | kit defaults | Style for new drawings. Their color comes from a rotating palette |
-| `exportFormats` | `("geojson" \| "kml" \| "geoparquet")[]` | all three | Formats Download offers, in this order. With one, Download skips the pop-up. An empty list means all. No CSV: drawings have no table of attributes |
+| `exportFormats` | <code>("geojson" &#124; "kml" &#124; "geoparquet")[]</code> | all three | Formats Download offers, in this order. With one, Download skips the pop-up. An empty list means all. No CSV: drawings have no table of attributes |
 | `maxCount` | `number` | `50` | Most drawing sets a user can save. At the limit, saving a new set is refused, with a note, until one is deleted. `0` means no limit |
 
 `defaultStyle` takes `width`, `radius`, `strokeColor`, `strokeWidth`, `fillOpacity`, `boundaryOpacity`, `shadow`, `shadowIntensity` and `fontSize`, all optional. Anything left out uses the kit default: width 2.5, radius 6, a white outline 2 wide, fill opacity 0.2, a fully opaque polygon boundary, no shadow (intensity 0.5 when turned on) and text size 20. Sets saved before boundary opacity and shadows existed load with a full boundary and no shadow. Users can still restyle any drawing after they create it.

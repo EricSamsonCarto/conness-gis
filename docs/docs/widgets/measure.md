@@ -51,8 +51,8 @@ In the editor, turn on **Measure** under **Widgets** and pick its **Where**. By 
 | `persistOnClose` | `boolean` | `false` | Keep finished measurements on the map after the widget closes. They come back as editable shapes when it reopens either way |
 | `showTotal` | `boolean` | `true` | Show the total length or area label |
 | `showEdgeLabels` | `boolean` | `false` | Show a length label on each segment |
-| `defaultLinearUnit` | `"miles" \| "kilometers" \| "meters" \| "feet" \| "yards"` | `"kilometers"` | Starting distance unit |
-| `defaultAreaUnit` | `"acres" \| "square-miles" \| "square-kilometers" \| "square-meters" \| "square-feet" \| "hectares"` | `"square-kilometers"` | Starting area unit |
+| `defaultLinearUnit` | <code>"miles" &#124; "kilometers" &#124; "meters" &#124; "feet" &#124; "yards"</code> | `"kilometers"` | Starting distance unit |
+| `defaultAreaUnit` | <code>"acres" &#124; "square-miles" &#124; "square-kilometers" &#124; "square-meters" &#124; "square-feet" &#124; "hectares"</code> | `"square-kilometers"` | Starting area unit |
 | `precision` | `number` | `2` | Decimal places in the panel and on map labels |
 | `linearUnits` | `LinearUnit[]` | all | Which distance units the dropdown offers, in this order |
 | `areaUnits` | `AreaUnit[]` | all | Which area units the dropdown offers, in this order |
