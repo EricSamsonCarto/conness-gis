@@ -10,9 +10,8 @@ import {
   paintForLine,
   extraLayout,
   resolveSymbology,
-  geometryFromRawPaint,
-  rawHasOutline,
 } from '../symbology'
+import { geometryFromRawPaint, rawParts, sublayerPlan } from '../rawParts'
 import { addLabelLayer } from '../labels'
 import { configError } from '../../configError'
 import { withLayerOpacity } from '../opacity'
@@ -20,12 +19,13 @@ import { withLayerOpacity } from '../opacity'
 // -line draws only real lines, tracing every polygon edge is heavy
 // geometry-type reports multi-part features as Multi*
 const isType = (...types: string[]): FilterSpecification => ['match', ['geometry-type'], types, true, false]
-export const BASE_FILTERS: Record<'-fill' | '-line' | '-point', FilterSpecification> = {
+export const POLYGON_OUTLINE_FILTER: FilterSpecification = isType('Polygon', 'MultiPolygon')
+export const BASE_FILTERS: Record<'-fill' | '-outline' | '-line' | '-point', FilterSpecification> = {
   '-fill': isType('Polygon', 'MultiPolygon'),
+  '-outline': POLYGON_OUTLINE_FILTER,
   '-line': isType('LineString', 'MultiLineString'),
   '-point': isType('Point', 'MultiPoint'),
 }
-export const POLYGON_OUTLINE_FILTER: FilterSpecification = isType('Polygon', 'MultiPolygon')
 
 // set when a sublayer's base differs from BASE_FILTERS (polygon outlines)
 const baseFilterOverrides = new Map<string, FilterSpecification>()
@@ -36,7 +36,7 @@ export function recordBaseFilter(sublayerId: string, filter: FilterSpecification
 
 export function baseFilterFor(
   sublayerId: string,
-  suffix: '-fill' | '-line' | '-point',
+  suffix: keyof typeof BASE_FILTERS,
 ): FilterSpecification {
   return baseFilterOverrides.get(sublayerId) ?? BASE_FILTERS[suffix]
 }
@@ -71,16 +71,12 @@ export function addSublayers(
 
   // no geometryType means all three, unless a raw paint pins one
   const geom = spec.geometryType ?? rawPaintGeometry(layerId, symbology)
-  const wantsFill = geom === undefined || geom === 'polygon'
   const resolved = resolveSymbology(symbology)
-  const wantsLine =
-    geom === undefined || geom === 'line' ||
-    (geom === 'polygon' && (resolved.kind !== 'raw' || rawHasOutline(resolved)))
-  const wantsPoint = geom === undefined || geom === 'point'
+  const plan = sublayerPlan(geom, resolved.kind === 'raw' ? resolved : null)
 
   const sublayerIds: string[] = []
 
-  if (wantsFill) {
+  if (plan.fill) {
     const fillId = `${layerId}-fill`
     map.addLayer({
       id: fillId,
@@ -89,15 +85,30 @@ export function addSublayers(
       ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
       filter: BASE_FILTERS['-fill'],
       paint: withLayerOpacity(fillId, 'fill', paintForFill(symbology), opacity),
-      layout: { ...extraLayout(symbology, 'fill-'), visibility },
+      layout: { ...extraLayout(symbology, 'polygon', 'fill-'), visibility },
       ...zoomRange,
     }, before.fill)
     sublayerIds.push(fillId)
   }
 
-  if (wantsLine) {
+  if (plan.outline) {
+    const outlineId = `${layerId}-outline`
+    map.addLayer({
+      id: outlineId,
+      type: 'line',
+      source: sourceId,
+      ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
+      filter: BASE_FILTERS['-outline'],
+      paint: withLayerOpacity(outlineId, 'line', paintForLine(symbology, true), opacity),
+      layout: { ...extraLayout(symbology, 'polygon', 'line-'), visibility },
+      ...zoomRange,
+    }, before.line)
+    sublayerIds.push(outlineId)
+  }
+
+  if (plan.line) {
     // on a polygon this line is the border (stroke*), else color and width
-    const asPolygonOutline = geom === 'polygon'
+    const asPolygonOutline = plan.line === 'outline'
     const lineId = `${layerId}-line`
     const lineFilter = asPolygonOutline ? POLYGON_OUTLINE_FILTER : BASE_FILTERS['-line']
     if (asPolygonOutline) recordBaseFilter(lineId, lineFilter)
@@ -109,13 +120,13 @@ export function addSublayers(
       ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
       filter: lineFilter,
       paint: withLayerOpacity(lineId, 'line', paintForLine(symbology, asPolygonOutline), opacity),
-      layout: { ...extraLayout(symbology, 'line-'), visibility },
+      layout: { ...extraLayout(symbology, asPolygonOutline ? 'polygon' : 'line', 'line-'), visibility },
       ...zoomRange,
     }, before.line)
     sublayerIds.push(lineId)
   }
 
-  if (wantsPoint) {
+  if (plan.point) {
     const circleId = `${layerId}-point`
     map.addLayer({
       id: circleId,
@@ -124,7 +135,7 @@ export function addSublayers(
       ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
       filter: BASE_FILTERS['-point'],
       paint: withLayerOpacity(circleId, 'circle', paintForCircle(symbology), opacity),
-      layout: { ...extraLayout(symbology, 'circle-'), visibility },
+      layout: { ...extraLayout(symbology, 'point', 'circle-'), visibility },
       ...zoomRange,
     }, before.point)
     sublayerIds.push(circleId)
@@ -150,12 +161,13 @@ export function addSublayers(
   return sublayerIds
 }
 
-// a raw paint fits one layer type, so it can't go on all three
+// a one-object raw paint fits one layer type, so it can't go on all three
 function rawPaintGeometry(layerId: string, symbology: Symbology): LayerGeometryType | undefined {
   const s = resolveSymbology(symbology)
   if (s.kind !== 'raw') return undefined
   const geom = geometryFromRawPaint(s)
   if (geom) return geom
+  if (rawParts(s.paint)) return undefined
   throw configError({
     where: `settings.layers["${layerId}"]`,
     why: "raw symbology without geometryType, and its paint doesn't point to one geometry",

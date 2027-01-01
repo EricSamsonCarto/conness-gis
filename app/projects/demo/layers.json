@@ -80,6 +80,16 @@
       "symbology": { "kind": "simple", "color": "#f59e0b", "width": 1.5 }
     },
     {
+      "id": "mixed-geometry",
+      "type": "geojson",
+      "name": "Mixed geometry (per-geometry raw paint)",
+      "group": "Group 2",
+      "url": "./layers/mountain_states.geojson",
+      "visible": false,
+      "symbology": { "kind": "ref", "name": "mixed-by-geometry" },
+      "popup": { "displayType": "standard", "title": "name" }
+    },
+    {
       "id": "ndbc-buoys",
       "type": "esri",
       "service": "feature",

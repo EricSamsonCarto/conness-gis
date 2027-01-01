@@ -7,7 +7,7 @@ import { baseFilterFor } from './loaders/sublayers'
 import { getPaint, OPACITY_PROPS, opacityBasesFor, scaled, setPaint } from './opacity'
 
 // -shadow is Draw's drop shadow, it hides with Drawings
-const SUBLAYER_SUFFIXES = ['-fill', '-line', '-point', '-label', '-raster', '-shadow'] as const
+const SUBLAYER_SUFFIXES = ['-fill', '-outline', '-line', '-point', '-label', '-raster', '-shadow'] as const
 
 function sublayerIds(layerId: string): string[] {
   return SUBLAYER_SUFFIXES.map((suffix) => `${layerId}${suffix}`)
@@ -82,7 +82,7 @@ export function setGeoJsonLayerFilter(
   layerId: string,
   filter: ExpressionSpecification | null,
 ): void {
-  const suffixes = ['-fill', '-line', '-point', '-label'] as const
+  const suffixes = ['-fill', '-outline', '-line', '-point', '-label'] as const
   for (const suffix of suffixes) {
     const id = `${layerId}${suffix}`
     if (!map.getLayer(id)) continue

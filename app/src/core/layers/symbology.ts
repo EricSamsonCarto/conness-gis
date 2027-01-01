@@ -1,5 +1,6 @@
 import { symbologies } from '@user/symbology'
 import type { LayerGeometryType, Symbology, SymbologySimple, SymbologyRaw } from '../types'
+import { DEFAULT_LOOK, lacksPart, ownProps } from './rawParts'
 
 type Paint = Record<string, unknown>
 
@@ -22,8 +23,14 @@ export function resolveSymbology(symbology: Symbology): SymbologySimple | Symbol
   return resolved
 }
 
-export function paintForCircle(symbology: Symbology): Paint {
+// per-geometry paint gives a geometry it leaves out the default look
+function symbologyFor(symbology: Symbology, geometry: LayerGeometryType): SymbologySimple | SymbologyRaw {
   const s = resolveSymbology(symbology)
+  return s.kind === 'raw' && lacksPart(s, geometry) ? DEFAULT_LOOK : s
+}
+
+export function paintForCircle(symbology: Symbology): Paint {
+  const s = symbologyFor(symbology, 'point')
   switch (s.kind) {
     case 'simple':
       return {
@@ -35,13 +42,13 @@ export function paintForCircle(symbology: Symbology): Paint {
         'circle-stroke-opacity': s.strokeOpacity ?? 1,
       }
     case 'raw':
-      return ownKeys(s.paint, 'circle-')
+      return ownProps(s.paint, 'point', 'circle-')
   }
 }
 
 // the line layer doubles as polygon outline (stroke* fields)
 export function paintForLine(symbology: Symbology, asPolygonOutline = false): Paint {
-  const s = resolveSymbology(symbology)
+  const s = symbologyFor(symbology, asPolygonOutline ? 'polygon' : 'line')
   switch (s.kind) {
     case 'simple':
       return asPolygonOutline
@@ -56,12 +63,12 @@ export function paintForLine(symbology: Symbology, asPolygonOutline = false): Pa
             'line-opacity': s.opacity ?? 1,
           }
     case 'raw':
-      return ownKeys(s.paint, 'line-')
+      return ownProps(s.paint, asPolygonOutline ? 'polygon' : 'line', 'line-')
   }
 }
 
 export function paintForFill(symbology: Symbology): Paint {
-  const s = resolveSymbology(symbology)
+  const s = symbologyFor(symbology, 'polygon')
   switch (s.kind) {
     case 'simple':
       return {
@@ -69,34 +76,12 @@ export function paintForFill(symbology: Symbology): Paint {
         'fill-opacity': s.opacity ?? 1,
       }
     case 'raw':
-      return ownKeys(s.paint, 'fill-')
+      return ownProps(s.paint, 'polygon', 'fill-')
   }
 }
 
 // unprefixed `visibility` is dropped, the layer list's toggle owns it
-export function extraLayout(symbology: Symbology, prefix: 'fill-' | 'line-' | 'circle-'): Paint {
+export function extraLayout(symbology: Symbology, geometry: LayerGeometryType, prefix: 'fill-' | 'line-' | 'circle-'): Paint {
   const s = resolveSymbology(symbology)
-  return s.kind === 'raw' ? ownKeys(s.layout, prefix) : {}
+  return s.kind === 'raw' ? ownProps(s.layout, geometry, prefix) : {}
 }
-
-export function rawHasOutline(s: SymbologyRaw): boolean {
-  return Object.keys(s.paint ?? {}).some((k) => k.startsWith('line-'))
-}
-
-// MapLibre rejects keys for other layer types (raw mixes fill-/line-)
-function ownKeys(props: Paint | undefined, prefix: string): Paint {
-  return Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => k.startsWith(prefix)))
-}
-
-export function geometryFromRawPaint(s: SymbologyRaw): LayerGeometryType | null {
-  const kinds = new Set(
-    Object.keys(s.paint ?? {}).map((k) =>
-      k.startsWith('circle-') ? 'point' : k.startsWith('fill-') ? 'polygon' : k.startsWith('line-') ? 'line' : null,
-    ),
-  )
-  // fill and line make a polygon with a styled outline
-  if (kinds.has('polygon')) kinds.delete('line')
-  if (kinds.size === 1 && !kinds.has(null)) return [...kinds][0] as LayerGeometryType
-  return null
-}
-

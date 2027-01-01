@@ -1160,18 +1160,80 @@
           "properties": {
             "kind": { "type": "string", "const": "raw" },
             "paint": {
-              "description": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed.",
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {},
-              "markdownDescription": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed."
+              "description": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out gets the default look (blue, as a `simple` style with only a color).",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "description": "Points: `circle-*` paint properties.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Points: `circle-*` paint properties."
+                    },
+                    "line": {
+                      "description": "Lines: `line-*` paint properties.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Lines: `line-*` paint properties."
+                    },
+                    "polygon": {
+                      "description": "Polygons: `fill-*` paint properties, plus `line-*` for an outline when there's no `line` part.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Polygons: `fill-*` paint properties, plus `line-*` for an outline when there's no `line` part."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "propertyNames": { "type": "string" },
+                  "additionalProperties": {}
+                }
+              ],
+              "markdownDescription": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out gets the default look (blue, as a `simple` style with only a color)."
             },
             "layout": {
-              "description": "Extra MapLibre layout properties.",
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {},
-              "markdownDescription": "Extra MapLibre layout properties."
+              "description": "Extra MapLibre layout properties, in one object or under `point`, `line` and `polygon`.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "description": "Points: `circle-*` layout properties.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Points: `circle-*` layout properties."
+                    },
+                    "line": {
+                      "description": "Lines: `line-*` layout properties.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Lines: `line-*` layout properties."
+                    },
+                    "polygon": {
+                      "description": "Polygons: `fill-*` layout properties, plus `line-*` for an outline when there's no `line` part.",
+                      "type": "object",
+                      "propertyNames": { "type": "string" },
+                      "additionalProperties": {},
+                      "markdownDescription": "Polygons: `fill-*` layout properties, plus `line-*` for an outline when there's no `line` part."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "propertyNames": { "type": "string" },
+                  "additionalProperties": {}
+                }
+              ],
+              "markdownDescription": "Extra MapLibre layout properties, in one object or under `point`, `line` and `polygon`."
             },
             "legend": {
               "description": "Explicit legend. Omit to read it from `paint`.",

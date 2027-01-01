@@ -223,10 +223,13 @@ function SingleSwatch({
 function CategorySwatch({
   color,
   geometryType,
+  mixed,
 }: {
   color: string
   geometryType: LayerGeometryType | undefined
+  mixed?: boolean
 }) {
+  if (mixed) return <MixedSwatch color={color} />
   switch (geometryType) {
     case 'line':
       return <LineSwatch color={color} size={16} />
@@ -292,21 +295,51 @@ function LegendRow({ layer, nested = false }: { layer: LayerMetadata; nested?: b
 
   return (
     <div className={nested ? 'py-1 pl-3' : 'border-b border-panelBorder px-3 py-2'}>
+      <SwatchBlock name={layer.name} swatch={swatch} />
+    </div>
+  )
+}
+
+const PART_NAMES: Record<LayerGeometryType, string> = { point: 'Points', line: 'Lines', polygon: 'Polygons' }
+
+function SwatchBlock({ name, swatch }: { name: string; swatch: LegendSwatch }) {
+  return (
+    <>
+      {swatch.kind === 'parts' && (
+        <div>
+          <div className="truncate text-medium font-medium text-strongText" title={name}>
+            {name}
+          </div>
+          {swatch.description && (
+            <div className="truncate text-medium text-text" title={swatch.description}>
+              {swatch.description}
+            </div>
+          )}
+          <div className="mt-1">
+            {swatch.parts.map((part) => (
+              <div key={part.geometry} className="py-1 pl-3">
+                <SwatchBlock name={PART_NAMES[part.geometry]} swatch={part.swatch} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {swatch.kind === 'single' && (
         <div className="flex items-center gap-2">
           <SwatchSlot>
             <SingleSwatch swatch={swatch} />
           </SwatchSlot>
-          <span className="min-w-0 flex-1 truncate text-medium text-strongText" title={layer.name}>
-            {layer.name}
+          <span className="min-w-0 flex-1 truncate text-medium text-strongText" title={name}>
+            {name}
           </span>
         </div>
       )}
 
       {swatch.kind === 'categories' && (
         <div>
-          <div className="truncate text-medium font-medium text-strongText" title={layer.name}>
-            {layer.name}
+          <div className="truncate text-medium font-medium text-strongText" title={name}>
+            {name}
           </div>
           {swatch.description && (
             <div className="truncate text-medium text-text" title={swatch.description}>
@@ -317,7 +350,7 @@ function LegendRow({ layer, nested = false }: { layer: LayerMetadata; nested?: b
             {swatch.entries.map((e, i) => (
               <li key={`${e.label}-${i}`} className="flex items-center gap-2">
                 <SwatchSlot>
-                  <CategorySwatch color={e.color} geometryType={swatch.geometryType} />
+                  <CategorySwatch color={e.color} geometryType={swatch.geometryType} mixed={swatch.mixed} />
                 </SwatchSlot>
                 <span className="min-w-0 flex-1 truncate text-medium text-text" title={e.label}>
                   {e.label}
@@ -330,8 +363,8 @@ function LegendRow({ layer, nested = false }: { layer: LayerMetadata; nested?: b
 
       {swatch.kind === 'gradient' && (
         <div>
-          <div className="truncate text-medium font-medium text-strongText" title={layer.name}>
-            {layer.name}
+          <div className="truncate text-medium font-medium text-strongText" title={name}>
+            {name}
           </div>
           {swatch.description && (
             <div className="truncate text-medium text-text" title={swatch.description}>
@@ -355,8 +388,8 @@ function LegendRow({ layer, nested = false }: { layer: LayerMetadata; nested?: b
               }}
             />
           </SwatchSlot>
-          <span className="min-w-0 flex-1 truncate text-medium text-strongText" title={layer.name}>
-            {layer.name}
+          <span className="min-w-0 flex-1 truncate text-medium text-strongText" title={name}>
+            {name}
           </span>
           <span
             className="shrink-0 text-small text-text"
@@ -367,10 +400,11 @@ function LegendRow({ layer, nested = false }: { layer: LayerMetadata; nested?: b
         </div>
       )}
 
-      {'sizes' in swatch && swatch.sizes && (
-        <SizeRow sizes={swatch.sizes} color={swatch.kind === 'single' ? swatch.color : undefined} />
-      )}
-    </div>
+      {'sizes' in swatch &&
+        swatch.sizes?.map((sizes) => (
+          <SizeRow key={sizes.kind} sizes={sizes} color={swatch.kind === 'single' ? swatch.color : undefined} />
+        ))}
+    </>
   )
 }
 

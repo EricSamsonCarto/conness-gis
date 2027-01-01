@@ -1,0 +1,23 @@
+{
+"type": "FeatureCollection",
+"features": [
+{"type": "Feature", "properties": {"name": "Colorado", "type": "State", "population": 5773714}, "geometry": {"type": "Polygon", "coordinates": [[[-109.05, 37], [-102.05, 37], [-102.05, 41], [-109.05, 41], [-109.05, 37]]]}},
+{"type": "Feature", "properties": {"name": "Utah", "type": "State", "population": 3271616}, "geometry": {"type": "Polygon", "coordinates": [[[-114.05, 37], [-109.05, 37], [-109.05, 41], [-111.05, 41], [-111.05, 42], [-114.05, 42], [-114.05, 37]]]}},
+{"type": "Feature", "properties": {"name": "Wyoming", "type": "State", "population": 576851}, "geometry": {"type": "Polygon", "coordinates": [[[-111.05, 41], [-104.05, 41], [-104.05, 45], [-111.05, 45], [-111.05, 41]]]}},
+{"type": "Feature", "properties": {"name": "Denver to Salt Lake City", "type": "Distance line", "distance_km": 596}, "geometry": {"type": "LineString", "coordinates": [[-104.99, 39.74], [-111.89, 40.76]]}},
+{"type": "Feature", "properties": {"name": "Denver to Cheyenne", "type": "Distance line", "distance_km": 156}, "geometry": {"type": "LineString", "coordinates": [[-104.99, 39.74], [-104.82, 41.14]]}},
+{"type": "Feature", "properties": {"name": "Cheyenne to Salt Lake City", "type": "Distance line", "distance_km": 595}, "geometry": {"type": "LineString", "coordinates": [[-104.82, 41.14], [-111.89, 40.76]]}},
+{"type": "Feature", "properties": {"name": "Cheyenne to Casper", "type": "Distance line", "distance_km": 227}, "geometry": {"type": "LineString", "coordinates": [[-104.82, 41.14], [-106.31, 42.85]]}},
+{"type": "Feature", "properties": {"name": "Salt Lake City to St. George", "type": "Distance line", "distance_km": 432}, "geometry": {"type": "LineString", "coordinates": [[-111.89, 40.76], [-113.58, 37.1]]}},
+{"type": "Feature", "properties": {"name": "Denver to Grand Junction", "type": "Distance line", "distance_km": 315}, "geometry": {"type": "LineString", "coordinates": [[-104.99, 39.74], [-108.55, 39.06]]}},
+{"type": "Feature", "properties": {"name": "Denver", "type": "State capital", "state": "Colorado", "population": 715522}, "geometry": {"type": "Point", "coordinates": [-104.99, 39.74]}},
+{"type": "Feature", "properties": {"name": "Colorado Springs", "type": "City", "state": "Colorado", "population": 478961}, "geometry": {"type": "Point", "coordinates": [-104.82, 38.83]}},
+{"type": "Feature", "properties": {"name": "Fort Collins", "type": "City", "state": "Colorado", "population": 169810}, "geometry": {"type": "Point", "coordinates": [-105.08, 40.59]}},
+{"type": "Feature", "properties": {"name": "Grand Junction", "type": "City", "state": "Colorado", "population": 65560}, "geometry": {"type": "Point", "coordinates": [-108.55, 39.06]}},
+{"type": "Feature", "properties": {"name": "Salt Lake City", "type": "State capital", "state": "Utah", "population": 199723}, "geometry": {"type": "Point", "coordinates": [-111.89, 40.76]}},
+{"type": "Feature", "properties": {"name": "Provo", "type": "City", "state": "Utah", "population": 115162}, "geometry": {"type": "Point", "coordinates": [-111.66, 40.23]}},
+{"type": "Feature", "properties": {"name": "St. George", "type": "City", "state": "Utah", "population": 95342}, "geometry": {"type": "Point", "coordinates": [-113.58, 37.1]}},
+{"type": "Feature", "properties": {"name": "Cheyenne", "type": "State capital", "state": "Wyoming", "population": 65132}, "geometry": {"type": "Point", "coordinates": [-104.82, 41.14]}},
+{"type": "Feature", "properties": {"name": "Casper", "type": "City", "state": "Wyoming", "population": 59038}, "geometry": {"type": "Point", "coordinates": [-106.31, 42.85]}}
+]
+}
