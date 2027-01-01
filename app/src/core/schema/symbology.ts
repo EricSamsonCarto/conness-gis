@@ -95,7 +95,7 @@ export const symbologyRawSchema = z
       .optional()
       .meta({
         description:
-          'MapLibre paint properties, e.g. `"circle-color"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out isn\'t drawn.',
+          'MapLibre paint properties, e.g. `"circle-color"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out gets the default look (blue, as a `simple` style with only a color).',
       }),
     layout: rawPropsSchema('layout')
       .optional()

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { legendForRaw } from './rawLegend.ts'
+import { DEFAULT_LOOK } from '../layers/rawParts.ts'
+import { fromSimple, legendForRaw } from './rawLegend.ts'
 
 const match = (a: string, b: string) => ['match', ['get', 'kind'], 'a', a, 'b', b, '#999']
 const ramp = ['interpolate', ['linear'], ['get', 'n'], 0, 'white', 10, 'black']
@@ -27,6 +28,7 @@ test('geometries with the same categories share one list, with all their sizes',
       paint: {
         point: { 'circle-color': match('red', 'blue'), 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 0, 2, 10, 8] },
         line: { 'line-color': match('red', 'blue'), 'line-width': ['interpolate', ['linear'], ['get', 'n'], 0, 1, 10, 4] },
+        polygon: { 'fill-color': match('red', 'blue') },
       },
     },
     undefined,
@@ -34,18 +36,19 @@ test('geometries with the same categories share one list, with all their sizes',
   assert.ok(swatch.kind === 'categories')
   assert.equal(swatch.entries.length, 2)
   assert.equal(swatch.geometryType, undefined)
-  assert.deepEqual(swatch.geometries, ['point', 'line'])
+  assert.equal(swatch.mixed, true)
   assert.equal(swatch.description, 'Kind')
   assert.deepEqual(swatch.sizes?.map((s) => s.kind), ['dot', 'line'])
 })
 
 test('the same ramp is one bar, the same color one swatch', () => {
-  const both = (color: unknown) =>
-    legendForRaw({ kind: 'raw', paint: { line: { 'line-color': color }, polygon: { 'fill-color': color } } }, undefined)
-  assert.equal(both(ramp).kind, 'gradient')
-  const single = both('red')
+  const all = (color: unknown) =>
+    legendForRaw({ kind: 'raw', paint: { point: { 'circle-color': color }, line: { 'line-color': color }, polygon: { 'fill-color': color } } }, undefined)
+  assert.equal(all(ramp).kind, 'gradient')
+  const single = all('red')
   assert.ok(single.kind === 'single')
-  assert.deepEqual(single.geometries, ['line', 'polygon'])
+  // no one geometry, so the swatch shows all three
+  assert.equal(single.geometryType, undefined)
 })
 
 test('different colors give one block per geometry', () => {
@@ -69,7 +72,17 @@ test('different colors give one block per geometry', () => {
   assert.equal(legendForRaw({ kind: 'raw', paint }, 'polygon').kind, 'gradient')
 })
 
-test('an explicit legend wins, with the drawn shapes', () => {
+test('a geometry without a part shows the default look', () => {
+  const swatch = legendForRaw({ kind: 'raw', paint: { point: { 'circle-color': match('red', 'blue') } } }, undefined)
+  assert.ok(swatch.kind === 'parts')
+  assert.deepEqual(swatch.parts.map((p) => p.swatch.kind), ['categories', 'single', 'single'])
+  const line = swatch.parts[1].swatch
+  assert.deepEqual(line, fromSimple(DEFAULT_LOOK, 'line'))
+  // tiles can turn out to hold only a geometry the paint leaves out
+  assert.deepEqual(legendForRaw({ kind: 'raw', paint: { point: {} } }, 'line'), line)
+})
+
+test('an explicit legend wins, with all three shapes', () => {
   const swatch = legendForRaw(
     {
       kind: 'raw',
@@ -79,5 +92,5 @@ test('an explicit legend wins, with the drawn shapes', () => {
     undefined,
   )
   assert.ok(swatch.kind === 'categories')
-  assert.deepEqual(swatch.geometries, ['point', 'line'])
+  assert.equal(swatch.mixed, true)
 })

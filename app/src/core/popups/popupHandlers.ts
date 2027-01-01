@@ -23,7 +23,7 @@ interface PopupEntry {
 // module-scoped, to warn once per column across re-registrations
 const warnedColumns = new Set<string>()
 
-const SUBLAYER_SUFFIXES = ['-fill', '-line', '-point'] as const
+const SUBLAYER_SUFFIXES = ['-fill', '-outline', '-line', '-point'] as const
 
 // the registered entries, for popups opened from code (search results)
 let entriesByLayer = new Map<string, PopupEntry>()

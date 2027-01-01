@@ -1,11 +1,13 @@
-import type { LayerGeometryType } from '../types'
+import type { LayerGeometryType, SymbologyRaw, SymbologySimple } from '../types'
+import { configError } from '../configError.ts'
+import { PALETTE } from '../theme/palette.ts'
 
 // a raw symbology's paint and layout, one object for one geometry
-// or a part per geometry. type imports only, so tests run it in node
+// or a part per geometry. no @user imports, so tests run it in node
 
 type Props = Record<string, unknown>
 export type RawParts = Partial<Record<LayerGeometryType, Props>>
-type Raw = { paint?: Props; layout?: Props }
+type Raw = Pick<SymbologyRaw, 'paint' | 'layout'>
 type Prefix = 'circle-' | 'line-' | 'fill-'
 
 export const GEOMETRIES = ['point', 'line', 'polygon'] as const
@@ -38,13 +40,29 @@ function hasOutline(raw: Raw): boolean {
   return Object.keys(ownProps(raw.paint, 'polygon', 'line-')).length > 0
 }
 
-// null when the paint has several geometries, or none
-export function geometryFromRawPaint(raw: Raw): LayerGeometryType | null {
+// what a geometry the paint has no part for gets, `simple` with only a color
+export const DEFAULT_LOOK: SymbologySimple = { kind: 'simple', color: PALETTE[0] }
+
+// true only for per-geometry paint
+export function lacksPart(raw: Raw, geometry: LayerGeometryType): boolean {
   const parts = rawParts(raw.paint)
-  if (parts) {
-    const given = GEOMETRIES.filter((g) => parts[g])
-    return given.length === 1 ? given[0] : null
-  }
+  return parts !== null && parts[geometry] === undefined
+}
+
+// a layer set to one geometry never draws the others, so a missing part there
+// is a mistake. `paintAt` is where the paint is written
+export function requirePart(where: string, raw: Raw, geometryType: LayerGeometryType | undefined, paintAt: string): void {
+  if (!geometryType || !lacksPart(raw, geometryType)) return
+  throw configError({
+    where,
+    why: `geometryType is '${geometryType}', but its raw paint has no ${geometryType} part`,
+    fix: `add "${geometryType}" to ${paintAt}, or change geometryType`,
+  })
+}
+
+// null when the paint is per geometry, or mixes them
+export function geometryFromRawPaint(raw: Raw): LayerGeometryType | null {
+  if (rawParts(raw.paint)) return null
   const kinds = new Set(
     Object.keys(raw.paint ?? {}).map((k) =>
       k.startsWith('circle-') ? 'point' : k.startsWith('fill-') ? 'polygon' : k.startsWith('line-') ? 'line' : null,
@@ -58,20 +76,22 @@ export function geometryFromRawPaint(raw: Raw): LayerGeometryType | null {
 
 export interface SublayerPlan {
   fill: boolean
-  // there's one -line sublayer, for lines or for polygon outlines
+  // -line draws lines, or the outlines when the layer is all polygons
   line: 'lines' | 'outline' | null
+  // -outline, for a mixed layer whose polygon part has one
+  outline: boolean
   point: boolean
 }
 
-// `raw` is null for simple symbology. a geometry without a part isn't drawn
+// `raw` is null for simple symbology
 export function sublayerPlan(geometryType: LayerGeometryType | undefined, raw: Raw | null): SublayerPlan {
-  const parts = raw && rawParts(raw.paint)
-  const draws = (g: LayerGeometryType) => (geometryType ?? g) === g && (!parts || parts[g] !== undefined)
+  const draws = (g: LayerGeometryType) => (geometryType ?? g) === g
   // simple borders need a known polygon, tracing every mixed layer is heavy
-  const outline = raw ? draws('polygon') && !draws('line') && hasOutline(raw) : geometryType === 'polygon'
+  const bordered = raw ? hasOutline(raw) : geometryType === 'polygon'
   return {
     fill: draws('polygon'),
-    line: outline ? 'outline' : draws('line') ? 'lines' : null,
+    line: draws('line') ? 'lines' : geometryType === 'polygon' && bordered ? 'outline' : null,
+    outline: geometryType === undefined && bordered,
     point: draws('point'),
   }
 }

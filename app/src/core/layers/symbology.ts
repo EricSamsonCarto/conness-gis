@@ -1,6 +1,6 @@
 import { symbologies } from '@user/symbology'
 import type { LayerGeometryType, Symbology, SymbologySimple, SymbologyRaw } from '../types'
-import { ownProps } from './rawParts'
+import { DEFAULT_LOOK, lacksPart, ownProps } from './rawParts'
 
 type Paint = Record<string, unknown>
 
@@ -23,8 +23,14 @@ export function resolveSymbology(symbology: Symbology): SymbologySimple | Symbol
   return resolved
 }
 
-export function paintForCircle(symbology: Symbology): Paint {
+// per-geometry paint gives a geometry it leaves out the default look
+function symbologyFor(symbology: Symbology, geometry: LayerGeometryType): SymbologySimple | SymbologyRaw {
   const s = resolveSymbology(symbology)
+  return s.kind === 'raw' && lacksPart(s, geometry) ? DEFAULT_LOOK : s
+}
+
+export function paintForCircle(symbology: Symbology): Paint {
+  const s = symbologyFor(symbology, 'point')
   switch (s.kind) {
     case 'simple':
       return {
@@ -42,7 +48,7 @@ export function paintForCircle(symbology: Symbology): Paint {
 
 // the line layer doubles as polygon outline (stroke* fields)
 export function paintForLine(symbology: Symbology, asPolygonOutline = false): Paint {
-  const s = resolveSymbology(symbology)
+  const s = symbologyFor(symbology, asPolygonOutline ? 'polygon' : 'line')
   switch (s.kind) {
     case 'simple':
       return asPolygonOutline
@@ -62,7 +68,7 @@ export function paintForLine(symbology: Symbology, asPolygonOutline = false): Pa
 }
 
 export function paintForFill(symbology: Symbology): Paint {
-  const s = resolveSymbology(symbology)
+  const s = symbologyFor(symbology, 'polygon')
   switch (s.kind) {
     case 'simple':
       return {

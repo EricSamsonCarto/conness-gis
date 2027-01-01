@@ -156,47 +156,34 @@ function PolygonSwatch({
   )
 }
 
-// SWATCH_COL_PX is sized to fit all three shapes
+// SWATCH_COL_PX is sized to fit this one
 function MixedSwatch({
   color,
-  geometries = ['point', 'line', 'polygon'],
   opacity,
   strokeColor,
   strokeOpacity,
 }: {
   color: string
-  geometries?: LayerGeometryType[]
   opacity?: number
   strokeColor?: string
   strokeOpacity?: number
 }) {
   const o = opacity ?? 1
-  const [point, line, polygon] = (['point', 'line', 'polygon'] as const).map((g) => geometries.includes(g))
-  // cropped to the shapes shown, the square moves over when there's no line
-  const left = point ? 0 : 9.5
-  const squareX = line ? 21.5 : 11
-  const width = (polygon ? squareX + 8.5 : 20) - left
   return (
     // a wavy line looks closer to the dot than it is, so a wider gap
-    <svg viewBox={`${left} 0 ${width} 14`} width={width} height={14} className="inline-block shrink-0" aria-hidden="true">
-      {point && (
-        <circle
-          cx="4"
-          cy="7"
-          r="3.25"
-          fill={color}
-          fillOpacity={o}
-          stroke={strokeColor ?? '#ffffff'}
-          strokeOpacity={strokeOpacity ?? 1}
-          strokeWidth="0.75"
-        />
-      )}
-      {line && (
-        <path d="M11 10.5 C 13 3, 15 11.5, 18.5 3.5" fill="none" stroke={color} strokeOpacity={o} strokeWidth="1.75" strokeLinecap="round" />
-      )}
-      {polygon && (
-        <rect x={squareX} y="3.25" width="7.5" height="7.5" fill={color} fillOpacity={o} stroke="rgba(0,0,0,0.15)" strokeWidth="0.75" />
-      )}
+    <svg viewBox="0 0 30 14" width={30} height={14} className="inline-block shrink-0" aria-hidden="true">
+      <circle
+        cx="4"
+        cy="7"
+        r="3.25"
+        fill={color}
+        fillOpacity={o}
+        stroke={strokeColor ?? '#ffffff'}
+        strokeOpacity={strokeOpacity ?? 1}
+        strokeWidth="0.75"
+      />
+      <path d="M11 10.5 C 13 3, 15 11.5, 18.5 3.5" fill="none" stroke={color} strokeOpacity={o} strokeWidth="1.75" strokeLinecap="round" />
+      <rect x="21.5" y="3.25" width="7.5" height="7.5" fill={color} fillOpacity={o} stroke="rgba(0,0,0,0.15)" strokeWidth="0.75" />
     </svg>
   )
 }
@@ -225,7 +212,6 @@ function SingleSwatch({
       return (
         <MixedSwatch
           color={swatch.color}
-          geometries={swatch.geometries}
           opacity={swatch.opacity}
           strokeColor={swatch.strokeColor}
           strokeOpacity={swatch.strokeOpacity}
@@ -237,13 +223,13 @@ function SingleSwatch({
 function CategorySwatch({
   color,
   geometryType,
-  geometries,
+  mixed,
 }: {
   color: string
   geometryType: LayerGeometryType | undefined
-  geometries?: LayerGeometryType[]
+  mixed?: boolean
 }) {
-  if (geometries) return <MixedSwatch color={color} geometries={geometries} />
+  if (mixed) return <MixedSwatch color={color} />
   switch (geometryType) {
     case 'line':
       return <LineSwatch color={color} size={16} />
@@ -364,7 +350,7 @@ function SwatchBlock({ name, swatch }: { name: string; swatch: LegendSwatch }) {
             {swatch.entries.map((e, i) => (
               <li key={`${e.label}-${i}`} className="flex items-center gap-2">
                 <SwatchSlot>
-                  <CategorySwatch color={e.color} geometryType={swatch.geometryType} geometries={swatch.geometries} />
+                  <CategorySwatch color={e.color} geometryType={swatch.geometryType} mixed={swatch.mixed} />
                 </SwatchSlot>
                 <span className="min-w-0 flex-1 truncate text-medium text-text" title={e.label}>
                   {e.label}

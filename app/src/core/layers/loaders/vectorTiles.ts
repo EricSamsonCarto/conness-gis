@@ -351,7 +351,7 @@ export function restyleVectorTileLayer(
   const specs = d.children.map((c) =>
     resolveSpec(layer, listed.find((e) => e.sourceLayer === c.sourceLayer) ?? { sourceLayer: c.sourceLayer }, c.index, c.id, c.archiveMin, c.plain),
   )
-  const sublayers = (id: string) => ['-fill', '-line', '-point', '-label'].map((s) => `${id}${s}`).filter((s) => map.getLayer(s))
+  const sublayers = (id: string) => ['-fill', '-outline', '-line', '-point', '-label'].map((s) => `${id}${s}`).filter((s) => map.getLayer(s))
   let before = d.slots
   if (!before) {
     const order = (map.getStyle().layers ?? []).map((l) => l.id)
@@ -459,7 +459,7 @@ function afterMetadata(map: MapLibreMap, spec: SourceLayerSpec, metadata: TileMe
     !spec.minZoomExplicit &&
     (spec.minZoom === undefined || archiveMin > spec.minZoom)
   ) {
-    for (const suffix of ['-fill', '-line', '-point']) {
+    for (const suffix of ['-fill', '-outline', '-line', '-point']) {
       const id = `${spec.id}${suffix}`
       if (map.getLayer(id)) map.setLayerZoomRange(id, archiveMin, spec.maxZoom ?? 24)
     }
@@ -500,7 +500,7 @@ function applyDetectedGeometry(
 
 // a listed source layer missing from the archive drops its row
 function removeChild(map: MapLibreMap, id: string): void {
-  for (const suffix of ['-fill', '-line', '-point', '-label']) {
+  for (const suffix of ['-fill', '-outline', '-line', '-point', '-label']) {
     if (map.getLayer(`${id}${suffix}`)) map.removeLayer(`${id}${suffix}`)
   }
   const store = useStore.getState()

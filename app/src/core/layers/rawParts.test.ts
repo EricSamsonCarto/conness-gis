@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { geometryFromRawPaint, ownProps, partProblems, rawParts, sublayerPlan } from './rawParts.ts'
+import { geometryFromRawPaint, lacksPart, ownProps, partProblems, rawParts, requirePart, sublayerPlan } from './rawParts.ts'
 
 const mixed = {
   point: { 'circle-color': 'red' },
@@ -27,32 +27,56 @@ test('ownProps: each sublayer gets its own part, or its own keys of one object',
   assert.deepEqual(ownProps(undefined, 'point', 'circle-'), {})
 })
 
-test('geometryFromRawPaint: one geometry, from the prefixes or the parts', () => {
+test('geometryFromRawPaint: one geometry from the prefixes, parts leave it open', () => {
   assert.equal(geometryFromRawPaint({ paint: mixed.point }), 'point')
   assert.equal(geometryFromRawPaint({ paint: outlined.polygon }), 'polygon')
   assert.equal(geometryFromRawPaint({ paint: { ...mixed.point, ...mixed.line } }), null)
   assert.equal(geometryFromRawPaint({}), null)
-  assert.equal(geometryFromRawPaint({ paint: outlined }), 'polygon')
+  assert.equal(geometryFromRawPaint({ paint: outlined }), null)
   assert.equal(geometryFromRawPaint({ paint: mixed }), null)
 })
 
-test('sublayerPlan: simple and one-object paint', () => {
-  assert.deepEqual(sublayerPlan(undefined, null), { fill: true, line: 'lines', point: true })
-  assert.deepEqual(sublayerPlan('polygon', null), { fill: true, line: 'outline', point: false })
-  assert.deepEqual(sublayerPlan('point', null), { fill: false, line: null, point: true })
-  assert.deepEqual(sublayerPlan('polygon', { paint: mixed.polygon }), { fill: true, line: null, point: false })
-  assert.deepEqual(sublayerPlan('polygon', { paint: outlined.polygon }), { fill: true, line: 'outline', point: false })
-  assert.deepEqual(sublayerPlan('line', { paint: mixed.line }), { fill: false, line: 'lines', point: false })
+test('lacksPart: only per-geometry paint can leave one out', () => {
+  assert.equal(lacksPart({ paint: outlined }, 'line'), true)
+  assert.equal(lacksPart({ paint: outlined }, 'polygon'), false)
+  // an empty part is still a part
+  assert.equal(lacksPart({ paint: { line: {} } }, 'line'), false)
+  assert.equal(lacksPart({ paint: mixed.point }, 'line'), false)
+  assert.equal(lacksPart({}, 'line'), false)
 })
 
-test('sublayerPlan: only the geometries with a part are drawn', () => {
-  assert.deepEqual(sublayerPlan(undefined, { paint: mixed }), { fill: true, line: 'lines', point: true })
-  const { point, line } = mixed
-  assert.deepEqual(sublayerPlan(undefined, { paint: { point, line } }), { fill: false, line: 'lines', point: true })
-  assert.deepEqual(sublayerPlan('line', { paint: mixed }), { fill: false, line: 'lines', point: false })
-  assert.deepEqual(sublayerPlan('polygon', { paint: { point, line } }), { fill: false, line: null, point: false })
-  // with no line part, the line sublayer is free for the polygon's outline
-  assert.deepEqual(sublayerPlan(undefined, { paint: { point, ...outlined } }), { fill: true, line: 'outline', point: true })
+test('requirePart: a layer set to a geometry the paint leaves out is an error', () => {
+  const check = (geometryType?: 'point' | 'line' | 'polygon') => () =>
+    requirePart('settings.layers["roads"]', { paint: outlined }, geometryType, 'mixed.paint in symbology.json')
+  assert.throws(check('line'), {
+    message:
+      '[conness-gis] settings.layers["roads"]: geometryType is \'line\', but its raw paint has no line part. ' +
+      'Add "line" to mixed.paint in symbology.json, or change geometryType',
+  })
+  check('polygon')()
+  // without geometryType it draws in the default look
+  check()()
+})
+
+const plan = { fill: false, line: null, outline: false, point: false }
+
+test('sublayerPlan: simple and one-object paint', () => {
+  assert.deepEqual(sublayerPlan(undefined, null), { ...plan, fill: true, line: 'lines', point: true })
+  assert.deepEqual(sublayerPlan('polygon', null), { ...plan, fill: true, line: 'outline' })
+  assert.deepEqual(sublayerPlan('point', null), { ...plan, point: true })
+  assert.deepEqual(sublayerPlan('polygon', { paint: mixed.polygon }), { ...plan, fill: true })
+  assert.deepEqual(sublayerPlan('polygon', { paint: outlined.polygon }), { ...plan, fill: true, line: 'outline' })
+  assert.deepEqual(sublayerPlan('line', { paint: mixed.line }), { ...plan, line: 'lines' })
+})
+
+test('sublayerPlan: per-geometry paint draws all three, whatever it leaves out', () => {
+  const all = { ...plan, fill: true, line: 'lines', point: true }
+  assert.deepEqual(sublayerPlan(undefined, { paint: mixed }), all)
+  assert.deepEqual(sublayerPlan(undefined, { paint: { point: mixed.point } }), all)
+  // an outline gets its own sublayer, so lines still draw
+  assert.deepEqual(sublayerPlan(undefined, { paint: outlined }), { ...all, outline: true })
+  assert.deepEqual(sublayerPlan('line', { paint: mixed }), { ...plan, line: 'lines' })
+  assert.deepEqual(sublayerPlan('polygon', { paint: outlined }), { ...plan, fill: true, line: 'outline' })
 })
 
 test('partProblems: names the bad key and where it belongs', () => {

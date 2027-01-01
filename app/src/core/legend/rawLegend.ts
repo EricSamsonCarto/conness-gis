@@ -1,6 +1,6 @@
 // reads a raw paint as legend swatches. no @user imports, so tests run it in node
-import type { LegendOverride, LayerGeometryType, SymbologyRaw } from '../types'
-import { geometryFromRawPaint, GEOMETRIES, rawParts } from '../layers/rawParts.ts'
+import type { LegendOverride, LayerGeometryType, SymbologyRaw, SymbologySimple } from '../types'
+import { DEFAULT_LOOK, geometryFromRawPaint, GEOMETRIES, rawParts } from '../layers/rawParts.ts'
 import { formatNumber, sizeStops, type SizeStops } from './sizes.ts'
 
 export type LegendSwatch =
@@ -15,8 +15,6 @@ export type LegendSwatch =
       opacity?: number
       strokeOpacity?: number
       geometryType: LayerGeometryType | undefined
-      // the shapes of a mixed swatch, all three when left out
-      geometries?: LayerGeometryType[]
       // data-driven dot radii or line widths (raw paint), shown under the color
       sizes?: SizeStops[]
     }
@@ -24,7 +22,8 @@ export type LegendSwatch =
       kind: 'categories'
       entries: { label: string; color: string; radius?: number; strokeColor?: string; strokeWidth?: number }[]
       geometryType: LayerGeometryType | undefined
-      geometries?: LayerGeometryType[]
+      // per-geometry paint, so each entry shows all three shapes
+      mixed?: boolean
       description?: string
       sizes?: SizeStops[]
     }
@@ -91,15 +90,32 @@ function gradientFromInterpolate(
   return { kind: 'gradient', stops: labeled }
 }
 
+export function fromSimple(
+  s: SymbologySimple,
+  geometryType: LayerGeometryType | undefined,
+): LegendSwatch {
+  return {
+    kind: 'single',
+    color: s.color,
+    radius: s.radius,
+    width: s.width,
+    strokeColor: s.strokeColor,
+    strokeWidth: s.strokeWidth,
+    opacity: s.opacity,
+    strokeOpacity: s.strokeOpacity,
+    geometryType,
+  }
+}
+
 export function fromOverride(
   legend: LegendOverride,
   geometryType: LayerGeometryType | undefined,
   description?: string,
-  geometries?: LayerGeometryType[],
+  mixed?: boolean,
 ): LegendSwatch {
   if (legend.kind === 'hidden') return { kind: 'hidden' }
   if (legend.kind === 'categories') {
-    return { kind: 'categories', entries: legend.entries, geometryType, geometries, description }
+    return { kind: 'categories', entries: legend.entries, geometryType, mixed, description }
   }
   return { ...legend, description }
 }
@@ -143,15 +159,15 @@ export function legendForRaw(raw: SymbologyRaw, geometryType: LayerGeometryType 
     return paint ? legendForPaint(paint, geometry, description) : { kind: 'unknown' }
   }
 
-  const given = GEOMETRIES.filter((g) => parts[g])
-  const drawn = geometryType && parts[geometryType] ? [geometryType] : given
-  if (drawn.length === 1) {
-    if (legend) return fromOverride(legend, drawn[0], description)
-    return legendForPaint(parts[drawn[0]]!, drawn[0], description)
+  // as on the map, a geometry without a part has the default look
+  const swatchFor = (g: LayerGeometryType, note?: string) => {
+    const part = parts[g]
+    return part ? legendForPaint(part, g, note) : fromSimple(DEFAULT_LOOK, g)
   }
-  if (legend) return fromOverride(legend, undefined, description, drawn)
+  if (legend) return fromOverride(legend, geometryType, description, !geometryType)
+  if (geometryType) return swatchFor(geometryType, description)
 
-  const swatches = drawn.map((geometry) => ({ geometry, swatch: legendForPaint(parts[geometry]!, geometry) }))
+  const swatches = GEOMETRIES.map((geometry) => ({ geometry, swatch: swatchFor(geometry) }))
   const first = swatches[0].swatch
   if (swatches.some(({ swatch }) => colorsOf(swatch) !== colorsOf(first))) {
     return { kind: 'parts', parts: swatches, description }
@@ -159,7 +175,7 @@ export function legendForRaw(raw: SymbologyRaw, geometryType: LayerGeometryType 
   // same colors, so one list, with every geometry's sizes under it
   const all = swatches.flatMap(({ swatch }) => ('sizes' in swatch && swatch.sizes) || [])
   const sizes = all.length > 0 ? all : undefined
-  if (first.kind === 'single') return { ...first, geometryType: undefined, geometries: drawn, sizes }
-  if (first.kind === 'categories') return { ...first, geometryType: undefined, geometries: drawn, description, sizes }
+  if (first.kind === 'single') return { ...first, geometryType: undefined, sizes }
+  if (first.kind === 'categories') return { ...first, geometryType: undefined, mixed: true, description, sizes }
   return first.kind === 'gradient' ? { ...first, description, sizes } : first
 }

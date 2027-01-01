@@ -63,7 +63,7 @@
         "properties": {
           "kind": { "type": "string", "const": "raw" },
           "paint": {
-            "description": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out isn't drawn.",
+            "description": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out gets the default look (blue, as a `simple` style with only a color).",
             "anyOf": [
               {
                 "type": "object",
@@ -98,7 +98,7 @@
                 "additionalProperties": {}
               }
             ],
-            "markdownDescription": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out isn't drawn."
+            "markdownDescription": "MapLibre paint properties, e.g. `\"circle-color\"`. Expressions allowed. For a mixed layer, give each geometry its own under `point`, `line` and `polygon`; one left out gets the default look (blue, as a `simple` style with only a color)."
           },
           "layout": {
             "description": "Extra MapLibre layout properties, in one object or under `point`, `line` and `polygon`.",

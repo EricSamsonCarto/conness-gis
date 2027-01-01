@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { LayerConfig } from '../types'
+import type { LayerConfig, LayerGeometryType, Symbology } from '../types'
 import { useStore } from '../store'
 import { addGeoJsonLayer, type RegisteredLayer } from './loaders/geojson'
 import { addPMTilesLayer } from './loaders/pmtiles'
@@ -8,6 +8,7 @@ import { addFlatGeobufLayer } from './loaders/flatgeobuf'
 import { addEsriLayer, isEsriRaster } from './loaders/esri'
 import { addGeoParquetLayer } from './loaders/geoparquet'
 import { resolveSymbology } from './symbology'
+import { requirePart } from './rawParts'
 import { configuredOpacity, recordLayer, type LayerRecord } from './recordLayer'
 import { configError } from '../configError'
 
@@ -22,7 +23,7 @@ export function styleLayersOf(map: MapLibreMap, id: string): string[] {
   const children = useStore.getState().layerMetadata[id]?.childIds ?? []
   const ids = new Set([
     ...entry.sublayerIds,
-    ...children.flatMap((child) => ['-fill', '-line', '-point', '-label'].map((s) => `${child}${s}`)),
+    ...children.flatMap((child) => ['-fill', '-outline', '-line', '-point', '-label'].map((s) => `${child}${s}`)),
   ])
   const order = (map.getStyle().layers ?? []).map((l) => l.id)
   return [...ids].filter((l) => map.getLayer(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b))
@@ -81,6 +82,23 @@ export function layerRecord(layer: LayerConfig, entry: RegisteredLayer): LayerRe
   }
 }
 
+// per-geometry paint must cover the geometry its layer, or source layer, is set to
+export function checkRawParts(layer: LayerConfig): void {
+  const check = (at: string, symbology: Symbology | undefined, geometryType: LayerGeometryType | undefined) => {
+    const s = symbology && resolveSymbology(symbology)
+    if (s?.kind !== 'raw') return
+    const paintAt = symbology?.kind === 'ref' ? `${symbology.name}.paint in symbology.json` : 'its symbology.paint in layers.json'
+    requirePart(`settings.layers["${layer.id}"]${at}`, s, geometryType, paintAt)
+  }
+  const geometryType = 'geometryType' in layer ? layer.geometryType : undefined
+  if ('symbology' in layer) check('', layer.symbology, geometryType)
+  if ('sourceLayers' in layer) {
+    for (const entry of layer.sourceLayers ?? []) {
+      check(`.sourceLayers["${entry.sourceLayer}"]`, entry.symbology, entry.geometryType ?? geometryType)
+    }
+  }
+}
+
 export function registerLayers(
   map: MapLibreMap,
   layers: LayerConfig[],
@@ -108,6 +126,7 @@ export function registerLayers(
     // bad refs throw at boot, not on first paint
     const symbology = 'symbology' in layer ? layer.symbology : undefined
     if (symbology?.kind === 'ref') resolveSymbology(symbology)
+    checkRawParts(layer)
   }
 
   const registered: RegisteredLayer[] = []

@@ -2,7 +2,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { LayerConfig } from '../types'
 import { addSublayers } from './loaders/sublayers'
 import { restyleVectorTileLayer } from './loaders/vectorTiles'
-import { layerRecord, registeredLayer } from './registerLayers'
+import { checkRawParts, layerRecord, registeredLayer } from './registerLayers'
 import { configuredOpacity, recordLayer, resolvedState } from './recordLayer'
 
 // the kinds addSublayers draws, which liveAreas.ts sends live changes for
@@ -20,6 +20,7 @@ export function canRestyle(layer: LayerConfig): boolean {
 export function restyleLayer(map: MapLibreMap, layer: LayerConfig): void {
   const entry = registeredLayer(layer.id)
   if (!entry || !canRestyle(layer)) throw new Error(`[conness-gis] "${layer.id}" can't be restyled in place`)
+  checkRawParts(layer)
   if ((layer.type === 'pmtiles' || layer.type === 'tiles') && layer.raster !== true) {
     const { plain } = restyleVectorTileLayer(map, layer)
     if (plain) {

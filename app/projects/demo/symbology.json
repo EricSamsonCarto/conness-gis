@@ -65,5 +65,25 @@
       "circle-stroke-color": "#ffffff",
       "circle-stroke-width": 1
     }
+  },
+  "mixed-by-geometry": {
+    "kind": "raw",
+    "description": "City type, distance in km, and state",
+    "paint": {
+      "point": {
+        "circle-color": ["match", ["get", "type"], "State capital", "#dc2626", "City", "#7c3aed", "#78716c"],
+        "circle-radius": ["interpolate", ["linear"], ["get", "population"], 50000, 5, 700000, 12],
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 1.5
+      },
+      "line": {
+        "line-color": ["interpolate", ["linear"], ["get", "distance_km"], 150, "#fb923c", 600, "#7c2d12"],
+        "line-width": 3
+      },
+      "polygon": {
+        "fill-color": ["match", ["get", "name"], "Colorado", "#fde68a", "Utah", "#a7f3d0", "Wyoming", "#ddd6fe", "#e7e5e4"],
+        "fill-opacity": 0.6
+      }
+    }
   }
 }

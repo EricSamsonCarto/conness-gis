@@ -19,12 +19,13 @@ import { withLayerOpacity } from '../opacity'
 // -line draws only real lines, tracing every polygon edge is heavy
 // geometry-type reports multi-part features as Multi*
 const isType = (...types: string[]): FilterSpecification => ['match', ['geometry-type'], types, true, false]
-export const BASE_FILTERS: Record<'-fill' | '-line' | '-point', FilterSpecification> = {
+export const POLYGON_OUTLINE_FILTER: FilterSpecification = isType('Polygon', 'MultiPolygon')
+export const BASE_FILTERS: Record<'-fill' | '-outline' | '-line' | '-point', FilterSpecification> = {
   '-fill': isType('Polygon', 'MultiPolygon'),
+  '-outline': POLYGON_OUTLINE_FILTER,
   '-line': isType('LineString', 'MultiLineString'),
   '-point': isType('Point', 'MultiPoint'),
 }
-export const POLYGON_OUTLINE_FILTER: FilterSpecification = isType('Polygon', 'MultiPolygon')
 
 // set when a sublayer's base differs from BASE_FILTERS (polygon outlines)
 const baseFilterOverrides = new Map<string, FilterSpecification>()
@@ -35,7 +36,7 @@ export function recordBaseFilter(sublayerId: string, filter: FilterSpecification
 
 export function baseFilterFor(
   sublayerId: string,
-  suffix: '-fill' | '-line' | '-point',
+  suffix: keyof typeof BASE_FILTERS,
 ): FilterSpecification {
   return baseFilterOverrides.get(sublayerId) ?? BASE_FILTERS[suffix]
 }
@@ -68,17 +69,10 @@ export function addSublayers(
   if (spec.minZoom !== undefined) zoomRange.minzoom = spec.minZoom
   if (spec.maxZoom !== undefined) zoomRange.maxzoom = spec.maxZoom
 
-  // no geometryType means all three, unless a raw paint says which
+  // no geometryType means all three, unless a raw paint pins one
   const geom = spec.geometryType ?? rawPaintGeometry(layerId, symbology)
   const resolved = resolveSymbology(symbology)
   const plan = sublayerPlan(geom, resolved.kind === 'raw' ? resolved : null)
-  if (!plan.fill && !plan.line && !plan.point) {
-    throw configError({
-      where: `settings.layers["${layerId}"]`,
-      why: `geometryType is '${geom}', but its raw paint has no ${geom} part, so nothing would draw`,
-      fix: `add a ${geom} part to the paint, or change geometryType`,
-    })
-  }
 
   const sublayerIds: string[] = []
 
@@ -95,6 +89,21 @@ export function addSublayers(
       ...zoomRange,
     }, before.fill)
     sublayerIds.push(fillId)
+  }
+
+  if (plan.outline) {
+    const outlineId = `${layerId}-outline`
+    map.addLayer({
+      id: outlineId,
+      type: 'line',
+      source: sourceId,
+      ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
+      filter: BASE_FILTERS['-outline'],
+      paint: withLayerOpacity(outlineId, 'line', paintForLine(symbology, true), opacity),
+      layout: { ...extraLayout(symbology, 'polygon', 'line-'), visibility },
+      ...zoomRange,
+    }, before.line)
+    sublayerIds.push(outlineId)
   }
 
   if (plan.line) {
