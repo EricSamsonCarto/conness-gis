@@ -96,7 +96,7 @@ function defaultText(node: Node, required: boolean): string {
   return node.defaultText ?? 'none'
 }
 
-// one row per field. a nested object is one row too, its own fields go in a table of their own
+// one row per field, in the schema's order. a nested object is one row too, its own fields go in a table of their own
 export function settingsTable(object: Node, target: string, page: string): string {
   const rows = Object.entries(object.properties ?? {}).map(([key, node]) => {
     const type = typeText(node)

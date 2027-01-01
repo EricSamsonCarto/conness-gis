@@ -35,14 +35,14 @@ On a [PMTiles](adding-layers.md#pmtiles) layer that draws several source layers,
 | `displayType` | `string` | `"standard"` | Template name from the project's `popups.tsx` |
 | `height` | `number \| "auto"` | `300` | Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight` |
 | `maxHeight` | `number` | `500` | Tallest the popup gets: fitting its content (`"auto"`) or resized by the user |
-| `draggable` | `boolean` | `true` | Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows) |
-| `resizable` | `boolean` | `false` | Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `"height": "auto"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet |
 | `width` | `number` | `320` | Desktop popup width in px. On mobile the sheet is full width |
 | `maxWidth` | `number` | `440` | Widest a user can resize the popup, in px |
+| `draggable` | `boolean` | `true` | Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows) |
+| `resizable` | `boolean` | `false` | Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `"height": "auto"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet |
 | `closeOnMapClick` | `boolean` | `true` | Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature |
 | `clickTolerance` | `number` | `0` | How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature's own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only ([more](#click-tolerance)) |
-| `zoomToFeature` | `boolean` | `true` | A button that zooms to the feature. Points fly to a fixed zoom |
 | `highlight` | `boolean` | `true` | Outline the feature whose popup is open, in the theme's `featureHighlight` color ([more](#highlight)) |
+| `zoomToFeature` | `boolean` | `true` | A button that zooms to the feature. Points fly to a fixed zoom |
 | `copyCoordinates` | `boolean` | `false` | A button that copies the feature's coordinates |
 | `viewInGoogleMaps` | `boolean` | `false` | A button that opens the feature in Google Maps, with a pin at the exact point |
 | `headerSize` | `number` | `14` | Text size of the popup's header bar, next to the close button, in px |

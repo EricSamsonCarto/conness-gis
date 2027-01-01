@@ -75,8 +75,8 @@ export const mapInitialViewSchema = z
     style: mapStyleSchema.meta({ description: 'The starting basemap: a URL to a MapLibre style JSON, or an inline style object.' }),
     center: lngLat.meta({ description: 'Starting map center, `[lng, lat]`.' }),
     zoom: z.number().meta({ description: 'Starting zoom level.' }),
-    bearing: z.number().optional().meta({ description: 'Starting rotation in degrees.', default: 0 }),
     pitch: z.number().optional().meta({ description: 'Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.', default: 0 }),
+    bearing: z.number().optional().meta({ description: 'Starting rotation in degrees.', default: 0 }),
     backgroundColor: z
       .string()
       .optional()
@@ -102,16 +102,16 @@ export const mapInitialViewSchema = z
       default: false,
       see: `${CAMERA_DOCS}#load-only-visible-layers`,
     }),
+    scrollZoom: z.boolean().optional().meta({
+      description: 'Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn\'t affected.',
+      default: true,
+      see: `${CAMERA_DOCS}#scroll-zoom`,
+    }),
     urlPosition: z.boolean().optional().meta({
       description:
         "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
       default: false,
       see: `${CAMERA_DOCS}#url-position`,
-    }),
-    scrollZoom: z.boolean().optional().meta({
-      description: 'Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn\'t affected.',
-      default: true,
-      see: `${CAMERA_DOCS}#scroll-zoom`,
     }),
   })
   .meta({ description: 'Initial view and camera limits.', see: CAMERA_DOCS })

@@ -26,16 +26,16 @@ The `map` block in your project's `settings.json` sets the starting view, camera
 | `style` | `string \| object` | required | The starting basemap: a URL to a MapLibre style JSON, or an inline style object |
 | `center` | `[number, number]` | required | Starting map center, `[lng, lat]` |
 | `zoom` | `number` | required | Starting zoom level |
-| `bearing` | `number` | `0` | Starting rotation in degrees |
 | `pitch` | `number` | `0` | Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views |
+| `bearing` | `number` | `0` | Starting rotation in degrees |
 | `backgroundColor` | `string` | `"#000000"` | Fill behind the map. Shows past the globe's edge, past a flat map's edges, before tiles load, and everywhere when the Basemap widget's No Basemap is picked ([more](../widgets/basemap.md#no-basemap)) |
 | `minZoom` | `number` | `1.5` | How far out the camera can zoom. Not a layer's `minZoom` |
 | `maxZoom` | `number` | `16` | How far in the camera can zoom |
 | `maxBounds` | `[[number, number], [number, number]]` | none | Keep panning inside `[[west, south], [east, north]]`. For a world box, use ±179.9999 longitude. An exact ±180 crashes MapLibre |
 | `globe` | `object` | none | Globe projection, starry background and auto-spin. Omit for a flat map ([more](#globe-projection)) |
 | `onlyVisibleOnLoad` | `boolean` | `false` | Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view ([more](#load-only-visible-layers)) |
-| `urlPosition` | `boolean` | `false` | Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load ([more](#url-position)) |
 | `scrollZoom` | `boolean` | `true` | Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn't affected ([more](#scroll-zoom)) |
+| `urlPosition` | `boolean` | `false` | Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load ([more](#url-position)) |
 
 <!-- settings:end settings:map -->
 

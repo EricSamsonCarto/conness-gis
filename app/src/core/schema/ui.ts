@@ -222,6 +222,8 @@ export const popupUiSchema = z
       .number()
       .optional()
       .meta({ description: 'Tallest the popup gets: fitting its content (`"auto"`) or resized by the user.', default: 500 }),
+    width: z.number().optional().meta({ description: 'Desktop popup width in px. On mobile the sheet is full width.', default: 320 }),
+    maxWidth: z.number().optional().meta({ description: 'Widest a user can resize the popup, in px.', default: 440 }),
     draggable: z.boolean().optional().meta({
       description:
         'Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).',
@@ -232,8 +234,6 @@ export const popupUiSchema = z
         "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.",
       default: false,
     }),
-    width: z.number().optional().meta({ description: 'Desktop popup width in px. On mobile the sheet is full width.', default: 320 }),
-    maxWidth: z.number().optional().meta({ description: 'Widest a user can resize the popup, in px.', default: 440 }),
     closeOnMapClick: z
       .boolean()
       .optional()
@@ -248,15 +248,15 @@ export const popupUiSchema = z
       default: 0,
       see: `${POPUP_DOCS}#click-tolerance`,
     }),
-    zoomToFeature: z
-      .boolean()
-      .optional()
-      .meta({ description: 'A button that zooms to the feature. Points fly to a fixed zoom.', default: true }),
     highlight: z.boolean().optional().meta({
       description: 'Outline the feature whose popup is open, in the theme\'s `featureHighlight` color.',
       default: true,
       see: `${POPUP_DOCS}#highlight`,
     }),
+    zoomToFeature: z
+      .boolean()
+      .optional()
+      .meta({ description: 'A button that zooms to the feature. Points fly to a fixed zoom.', default: true }),
     copyCoordinates: z
       .boolean()
       .optional()

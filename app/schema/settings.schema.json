@@ -365,18 +365,6 @@
               "type": "number",
               "markdownDescription": "Tallest the popup gets: fitting its content (`\"auto\"`) or resized by the user.\n\nDefault: `500`"
             },
-            "draggable": {
-              "description": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).",
-              "default": true,
-              "type": "boolean",
-              "markdownDescription": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).\n\nDefault: `true`"
-            },
-            "resizable": {
-              "description": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.",
-              "default": false,
-              "type": "boolean",
-              "markdownDescription": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.\n\nDefault: `false`"
-            },
             "width": {
               "description": "Desktop popup width in px. On mobile the sheet is full width.",
               "default": 320,
@@ -388,6 +376,18 @@
               "default": 440,
               "type": "number",
               "markdownDescription": "Widest a user can resize the popup, in px.\n\nDefault: `440`"
+            },
+            "draggable": {
+              "description": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).",
+              "default": true,
+              "type": "boolean",
+              "markdownDescription": "Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).\n\nDefault: `true`"
+            },
+            "resizable": {
+              "description": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.",
+              "default": false,
+              "type": "boolean",
+              "markdownDescription": "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.\n\nDefault: `false`"
             },
             "closeOnMapClick": {
               "description": "Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature.",
@@ -403,17 +403,17 @@
               "maximum": 50,
               "markdownDescription": "How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature's own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.\n\nDefault: `0`\n\n[Docs](https://conness-gis.com/configuration/popups/#click-tolerance)"
             },
-            "zoomToFeature": {
-              "description": "A button that zooms to the feature. Points fly to a fixed zoom.",
-              "default": true,
-              "type": "boolean",
-              "markdownDescription": "A button that zooms to the feature. Points fly to a fixed zoom.\n\nDefault: `true`"
-            },
             "highlight": {
               "description": "Outline the feature whose popup is open, in the theme's `featureHighlight` color.",
               "default": true,
               "type": "boolean",
               "markdownDescription": "Outline the feature whose popup is open, in the theme's `featureHighlight` color.\n\nDefault: `true`\n\n[Docs](https://conness-gis.com/configuration/popups/#highlight)"
+            },
+            "zoomToFeature": {
+              "description": "A button that zooms to the feature. Points fly to a fixed zoom.",
+              "default": true,
+              "type": "boolean",
+              "markdownDescription": "A button that zooms to the feature. Points fly to a fixed zoom.\n\nDefault: `true`"
             },
             "copyCoordinates": {
               "description": "A button that copies the feature's coordinates.",
@@ -664,17 +664,17 @@
           "description": "Starting zoom level.",
           "markdownDescription": "Starting zoom level."
         },
-        "bearing": {
-          "description": "Starting rotation in degrees.",
-          "default": 0,
-          "type": "number",
-          "markdownDescription": "Starting rotation in degrees.\n\nDefault: `0`"
-        },
         "pitch": {
           "description": "Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.",
           "default": 0,
           "type": "number",
           "markdownDescription": "Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.\n\nDefault: `0`"
+        },
+        "bearing": {
+          "description": "Starting rotation in degrees.",
+          "default": 0,
+          "type": "number",
+          "markdownDescription": "Starting rotation in degrees.\n\nDefault: `0`"
         },
         "backgroundColor": {
           "description": "Fill behind the map. Shows past the globe's edge, past a flat map's edges, before tiles load, and everywhere when the Basemap widget's No Basemap is picked.",
@@ -789,17 +789,17 @@
           "type": "boolean",
           "markdownDescription": "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.\n\nDefault: `false`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#load-only-visible-layers)"
         },
-        "urlPosition": {
-          "description": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
-          "default": false,
-          "type": "boolean",
-          "markdownDescription": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.\n\nDefault: `false`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#url-position)"
-        },
         "scrollZoom": {
           "description": "Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn't affected.",
           "default": true,
           "type": "boolean",
           "markdownDescription": "Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn't affected.\n\nDefault: `true`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#scroll-zoom)"
+        },
+        "urlPosition": {
+          "description": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
+          "default": false,
+          "type": "boolean",
+          "markdownDescription": "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.\n\nDefault: `false`\n\n[Docs](https://conness-gis.com/configuration/map-camera/#url-position)"
         }
       },
       "required": ["style", "center", "zoom"],

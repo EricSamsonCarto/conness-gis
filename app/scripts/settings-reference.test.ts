@@ -65,6 +65,14 @@ test('settingsTable: required, default and defaultText, escaped pipes, links and
   assert.throws(() => settingsTable(objectAt(schemas, 'settings:loose'), 'settings:loose', 'a.md'), /settings:loose.*what/)
 })
 
+test('settingsTable: rows follow the order the schema lists its fields in', () => {
+  const rows = (schema: z.ZodType) =>
+    [...settingsTable(node(schema), 'settings:x', 'a.md').matchAll(/^\| `(\w+)`/gm)].map((m) => m[1])
+  const [b, a, c] = [z.number().optional(), z.string(), z.boolean().optional()]
+  assert.deepEqual(rows(z.strictObject({ b, a, c })), ['b', 'a', 'c'])
+  assert.deepEqual(rows(z.strictObject({ c, b, a })), ['c', 'b', 'a'])
+})
+
 test('objectAt goes through optional unions, records and lists, and picks a variant', () => {
   const keys = (target: string) => Object.keys(objectAt(schemas, target).properties!)
   assert.deepEqual(keys('settings:popup'), ['title'])
