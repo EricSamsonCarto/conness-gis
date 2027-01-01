@@ -60,8 +60,8 @@ All eight take an optional `position`: `"top-left" | "top-right" | "bottom-left"
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `position` | `string` | `bottom-left` | Corner |
-| `style` | `"classic" \| "minimal" \| "alternating" \| "pill"` | `"classic"` | The bar's look (below) |
-| `unit` | `"metric" \| "imperial" \| "nautical" \| "both"` | `"metric"` | Distance unit. `both` shows metric with imperial under it |
+| `style` | <code>"classic" &#124; "minimal" &#124; "alternating" &#124; "pill"</code> | `"classic"` | The bar's look (below) |
+| `unit` | <code>"metric" &#124; "imperial" &#124; "nautical" &#124; "both"</code> | `"metric"` | Distance unit. `both` shows metric with imperial under it |
 | `maxWidth` | `number` | `100` | Max bar width in pixels |
 
 The bar always shows a round distance (1, 2, 3 or 5 times a power of ten) and shrinks below `maxWidth` to match it.
@@ -110,7 +110,7 @@ A small read-only readout of the current zoom (`z 12.4`), updating as the map zo
 | `source` | object | Mapterhorn | Use a different elevation source (below) |
 | `source.tiles` | `string[]` | Mapterhorn's | A raster-DEM tile URL template (a list only for mirrors of the same tiles). Use this or `url`, not both |
 | `source.url` | `string` | none | A TileJSON URL, instead of `tiles`. Its tile size and zoom range come from the TileJSON |
-| `source.encoding` | `"terrarium" \| "mapbox" \| "custom"` | `"terrarium"` | How elevation is packed into the tile colors: `terrarium` (Mapterhorn, Mapzen), `mapbox` (Mapbox Terrain-RGB), or `custom` |
+| `source.encoding` | <code>"terrarium" &#124; "mapbox" &#124; "custom"</code> | `"terrarium"` | How elevation is packed into the tile colors: `terrarium` (Mapterhorn, Mapzen), `mapbox` (Mapbox Terrain-RGB), or `custom` |
 | `source.tileSize` | `number` | `512` | Tile size in pixels |
 | `source.maxzoom` | `number` | `17` | Highest zoom with real tiles. Past it, MapLibre stretches the last tiles instead of requesting more |
 

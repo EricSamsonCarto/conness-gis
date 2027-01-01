@@ -54,7 +54,7 @@ Clicking a result writes its label into the box and moves the map there. A layer
 | `layers` | `SearchableLayerConfig[]` | none | Layers to search (below). Leave it out to search places only |
 | `placeholder` | `string` | `"Search…"` | Text in the empty search box |
 | `pointZoom` | `number` | `14` | Zoom when flying to a point result. Other results fit their bounds |
-| `sectionOrder` | `"features-first" \| "places-first"` | `"features-first"` | Whether layer results or "Places" come first |
+| `sectionOrder` | <code>"features-first" &#124; "places-first"</code> | `"features-first"` | Whether layer results or "Places" come first |
 | `openPopup` | `boolean` | `true` | Open a layer result's popup when it's clicked |
 | `loadingText` | `string` | `"Searching…"` | Change it for other languages |
 | `noResultsText` | `string` | `"No results."` | Change it for other languages |
@@ -63,7 +63,7 @@ Clicking a result writes its label into the box and moves the map there. A layer
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `provider` | `"nominatim" \| "maptiler"` | required | `nominatim` needs no key (OpenStreetMap; light use only, attribution required). `maptiler` needs an `apiKey` |
+| `provider` | <code>"nominatim" &#124; "maptiler"</code> | required | `nominatim` needs no key (OpenStreetMap; light use only, attribution required). `maptiler` needs an `apiKey` |
 | `apiKey` | `string` | none | Required for `maptiler`. Anyone using your app can see it, so restrict it to your domain; see [API Keys & Security](../guides/api-keys.md) |
 | `endpoint` | `string` | provider default | A different request URL, e.g. a self-hosted Nominatim |
 | `limit` | `number` | `5` | Max place results |

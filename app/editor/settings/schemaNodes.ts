@@ -6,7 +6,8 @@ export type Node = {
   default?: unknown
   defaultText?: string
   see?: string
-  type?: string
+  // a list when a union is only plain types, like string or object
+  type?: string | string[]
   enum?: string[]
   const?: unknown
   minimum?: number
@@ -14,6 +15,7 @@ export type Node = {
   required?: string[]
   properties?: Record<string, Node>
   items?: Node | Node[]
+  additionalProperties?: Node | false
   anyOf?: Node[]
   oneOf?: Node[]
   allOf?: Node[]

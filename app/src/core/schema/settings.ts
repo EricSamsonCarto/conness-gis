@@ -66,21 +66,26 @@ export const globeSchema = z
     spin: globeSpinSchema.optional(),
   })
   .meta({
-    description: 'Globe projection, stars and spin. Omit for a flat map.',
+    description: 'Globe projection, starry background and auto-spin. Omit for a flat map.',
     see: `${CAMERA_DOCS}#globe-projection`,
   })
 
 export const mapInitialViewSchema = z
   .strictObject({
-    style: mapStyleSchema.meta({ description: 'The starting basemap: a style URL or inline style object.' }),
-    center: lngLat.meta({ description: '`[lng, lat]`.' }),
-    zoom: z.number().meta({ description: 'Starting zoom.' }),
-    bearing: z.number().optional().meta({ description: 'Rotation in degrees.', default: 0 }),
-    pitch: z.number().optional().meta({ description: 'Tilt in degrees. 0 looks straight down.', default: 0 }),
+    style: mapStyleSchema.meta({ description: 'The starting basemap: a URL to a MapLibre style JSON, or an inline style object.' }),
+    center: lngLat.meta({ description: 'Starting map center, `[lng, lat]`.' }),
+    zoom: z.number().meta({ description: 'Starting zoom level.' }),
+    pitch: z.number().optional().meta({ description: 'Starting tilt in degrees. 0 looks straight down. Use it for 3D or oblique views.', default: 0 }),
+    bearing: z.number().optional().meta({ description: 'Starting rotation in degrees.', default: 0 }),
     backgroundColor: z
       .string()
       .optional()
-      .meta({ description: "Fill behind the map: past the globe's edge and before tiles load.", default: '#000000' }),
+      .meta({
+        description:
+          "Fill behind the map. Shows past the globe's edge, past a flat map's edges, before tiles load, and everywhere when the Basemap widget's No Basemap is picked.",
+        default: '#000000',
+        see: 'https://conness-gis.com/widgets/basemap/#no-basemap',
+      }),
     minZoom: z
       .number()
       .optional()
@@ -95,17 +100,18 @@ export const mapInitialViewSchema = z
       description:
         "Load only the layers visible at startup. Hidden GeoJSON, GeoParquet and FlatGeobuf layers load the first time they're turned on (a spinner shows in the layer list meanwhile), so startup is faster. Tiled and Esri layers already load only what's in view.",
       default: false,
+      see: `${CAMERA_DOCS}#load-only-visible-layers`,
+    }),
+    scrollZoom: z.boolean().optional().meta({
+      description: 'Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn\'t affected.',
+      default: true,
+      see: `${CAMERA_DOCS}#scroll-zoom`,
     }),
     urlPosition: z.boolean().optional().meta({
       description:
         "Keep the map's position in the page's URL (`#zoom/lat/lng/bearing/pitch`), so a shared link opens on the same view. A position in the URL wins over `center`, `zoom`, `bearing` and `pitch` on load.",
       default: false,
       see: `${CAMERA_DOCS}#url-position`,
-    }),
-    scrollZoom: z.boolean().optional().meta({
-      description: 'Zoom with the mouse wheel or trackpad scroll. Pinch zoom on touch screens isn\'t affected.',
-      default: true,
-      see: `${CAMERA_DOCS}#scroll-zoom`,
     }),
   })
   .meta({ description: 'Initial view and camera limits.', see: CAMERA_DOCS })

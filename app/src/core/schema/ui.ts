@@ -3,6 +3,7 @@ import { themeColorTokenSchema } from './theme.ts'
 import { labelAnchorSchema, popupPositionSchema, popupTriggerSchema } from './layers.ts'
 
 const UI_DOCS = 'https://conness-gis.com/configuration/ui-layout/'
+const POPUP_DOCS = 'https://conness-gis.com/configuration/popups/'
 
 export const widgetHeaderSchema = z
   .strictObject({
@@ -198,11 +199,12 @@ export const layerDefaultsUiSchema = z
 
 export const popupUiSchema = z
   .strictObject({
-    trigger: popupTriggerSchema.optional().meta({ description: 'Click or hover.', default: 'click' }),
+    trigger: popupTriggerSchema.optional().meta({ description: "What opens a popup, a click or a hover, on every layer that doesn't set its own.", default: 'click' }),
     position: popupPositionSchema.optional().meta({
       description:
-        'Where popups open: a map corner, or `"feature"` next to the clicked or hovered spot. Users can still drag a popup.',
+        'Where the desktop popup opens: a map corner, or `"feature"` next to the clicked or hovered spot. Users can still drag it.',
       default: 'bottom-left',
+      see: `${POPUP_DOCS}#next-to-the-feature`,
     }),
     displayType: z
       .string()
@@ -211,37 +213,58 @@ export const popupUiSchema = z
     height: z
       .union([z.number(), z.literal('auto')])
       .optional()
-      .meta({ description: 'Height in px, or `"auto"` to fit content up to `maxHeight`.', default: 300 }),
+      .meta({
+        description:
+          'Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight`.',
+        default: 300,
+      }),
     maxHeight: z
       .number()
       .optional()
       .meta({ description: 'Tallest the popup gets: fitting its content (`"auto"`) or resized by the user.', default: 500 }),
-    draggable: z.boolean().optional().meta({ description: 'Let users drag the desktop popup by its header.', default: true }),
+    width: z.number().optional().meta({ description: 'Desktop popup width in px. On mobile the sheet is full width.', default: 320 }),
+    maxWidth: z.number().optional().meta({ description: 'Widest a user can resize the popup, in px.', default: 440 }),
+    draggable: z.boolean().optional().meta({
+      description:
+        'Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows).',
+      default: true,
+    }),
     resizable: z.boolean().optional().meta({
-      description: 'Let users resize the desktop popup from its bottom-right corner. The size is kept until the page reloads.',
+      description:
+        "Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `\"height\": \"auto\"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet.",
       default: false,
     }),
-    width: z.number().optional().meta({ description: 'Desktop popup width in px.', default: 320 }),
-    maxWidth: z.number().optional().meta({ description: 'Widest a user can resize the popup, in px.', default: 440 }),
     closeOnMapClick: z
       .boolean()
       .optional()
-      .meta({ description: 'Close a click popup when the user clicks empty map.', default: true }),
+      .meta({
+        description:
+          'Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature.',
+        default: true,
+      }),
     clickTolerance: z.number().min(0).max(50).optional().meta({
       description:
-        'How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature itself. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.',
+        'How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature\'s own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only.',
       default: 0,
+      see: `${POPUP_DOCS}#click-tolerance`,
     }),
-    zoomToFeature: z.boolean().optional().meta({ description: 'Zoom-to-feature button.', default: true }),
     highlight: z.boolean().optional().meta({
       description: 'Outline the feature whose popup is open, in the theme\'s `featureHighlight` color.',
       default: true,
+      see: `${POPUP_DOCS}#highlight`,
     }),
-    copyCoordinates: z.boolean().optional().meta({ description: 'Copy-coordinates button.', default: false }),
+    zoomToFeature: z
+      .boolean()
+      .optional()
+      .meta({ description: 'A button that zooms to the feature. Points fly to a fixed zoom.', default: true }),
+    copyCoordinates: z
+      .boolean()
+      .optional()
+      .meta({ description: "A button that copies the feature's coordinates.", default: false }),
     viewInGoogleMaps: z
       .boolean()
       .optional()
-      .meta({ description: 'View-in-Google-Maps button (drops a pin).', default: false }),
+      .meta({ description: 'A button that opens the feature in Google Maps, with a pin at the exact point.', default: false }),
     headerSize: z
       .number()
       .optional()
@@ -257,7 +280,7 @@ export const popupUiSchema = z
   })
   .meta({
     description: "Popup defaults for every layer. A layer's own `popup` wins.",
-    see: 'https://conness-gis.com/configuration/popups/#global-defaults-uipopups',
+    see: `${POPUP_DOCS}#global-defaults-uipopups`,
   })
 
 export const textSizesUiSchema = z

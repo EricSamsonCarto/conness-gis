@@ -13,7 +13,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "node --test 'src/**/*.test.ts' 'scripts/*.test.ts'",
     "new": "node scripts/new-project.mjs",
-    "upgrade": "node scripts/upgrades.ts"
+    "upgrade": "node scripts/upgrades.ts",
+    "docs:settings": "node scripts/settings-reference.ts"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev136.0",

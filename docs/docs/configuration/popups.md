@@ -26,26 +26,30 @@ On a [PMTiles](adding-layers.md#pmtiles) layer that draws several source layers,
 }
 ```
 
+<!-- settings:begin settings:ui.popups -->
+
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `trigger` | `"click" \| "hover"` | `"click"` | Trigger for every layer that doesn't set its own |
-| `position` | `"bottom-left"` and the other three corners, or `"feature"` | `"bottom-left"` | Where the desktop popup opens: a map corner, or next to the feature (below) |
-| `displayType` | `string` | `"standard"` | Template name from `popups.tsx` |
-| `height` | `number \| "auto"` | `300` | Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight` |
-| `maxHeight` | `number` | `500` | The tallest the popup gets: fitting its content (`"auto"`) or resized by the user |
+| `trigger` | <code>"click" &#124; "hover"</code> | `"click"` | What opens a popup, a click or a hover, on every layer that doesn't set its own |
+| `position` | <code>"top-left" &#124; "top-right" &#124; "bottom-left" &#124; "bottom-right" &#124; "feature"</code> | `"bottom-left"` | Where the desktop popup opens: a map corner, or `"feature"` next to the clicked or hovered spot. Users can still drag it ([more](#next-to-the-feature)) |
+| `displayType` | `string` | `"standard"` | Template name from the project's `popups.tsx` |
+| `height` | <code>number &#124; "auto"</code> | `300` | Popup height in px. A fixed height keeps the popup from jumping as you page through stacked features. `"auto"` fits the content, up to `maxHeight` |
+| `maxHeight` | `number` | `500` | Tallest the popup gets: fitting its content (`"auto"`) or resized by the user |
 | `width` | `number` | `320` | Desktop popup width in px. On mobile the sheet is full width |
-| `maxWidth` | `number` | `440` | The widest a user can resize the popup |
+| `maxWidth` | `number` | `440` | Widest a user can resize the popup, in px |
 | `draggable` | `boolean` | `true` | Let users drag the desktop popup by its header. The new position sticks as popups open and close, and moves back inside the map if the map area shrinks (a panel opens, the window narrows) |
 | `resizable` | `boolean` | `false` | Let users resize the desktop popup from any edge or corner, like a window. It can't get smaller than the configured size (`width` by `height`; 100 px tall with `"height": "auto"`) or bigger than `maxWidth` by `maxHeight` (or the configured size, if that's larger), and it stays inside the map. The size sticks until the page reloads. Mobile keeps the bottom sheet |
-| `closeOnMapClick` | `boolean` | `true` | Clicking empty map closes a click popup. Set `false` for popups that only close with X, Escape or another feature |
-| `clickTolerance` | `number` | `0` | How far from a feature, in px, a click still opens its popup. `0` needs the click to land on the feature's own pixels. See [Click tolerance](#click-tolerance). Click popups only |
-| `highlight` | `boolean` | `true` | Outline the feature whose popup is open (see [Highlight](#highlight)) |
-| `zoomToFeature` | `boolean` | `true` | A button that zooms to the feature (points fly to a fixed zoom) |
+| `closeOnMapClick` | `boolean` | `true` | Close a click popup when the user clicks empty map. Set `false` for popups that only close with X, Escape or another feature |
+| `clickTolerance` | `number` | `0` | How far from a feature a click still opens its popup, in px. 0 needs the click to land on the feature's own pixels. Try 8 to 12 for thin lines and small points, which are hard to hit with a finger. Click popups only ([more](#click-tolerance)) |
+| `highlight` | `boolean` | `true` | Outline the feature whose popup is open, in the theme's `featureHighlight` color ([more](#highlight)) |
+| `zoomToFeature` | `boolean` | `true` | A button that zooms to the feature. Points fly to a fixed zoom |
 | `copyCoordinates` | `boolean` | `false` | A button that copies the feature's coordinates |
 | `viewInGoogleMaps` | `boolean` | `false` | A button that opens the feature in Google Maps, with a pin at the exact point |
-| `headerSize` | `number` | `14` | Text size (px) of the header bar, next to the close button |
-| `titleSize` | `number` | `16` | Text size (px) of the title inside the popup. Templates without a title ignore it |
-| `bodySize` | `number` | `14` | Text size (px) of the fields table and body text |
+| `headerSize` | `number` | `14` | Text size of the popup's header bar, next to the close button, in px |
+| `titleSize` | `number` | `16` | Text size of the title inside the popup, in px. Templates without a title ignore it |
+| `bodySize` | `number` | `14` | Text size of the popup's fields table and body text, in px |
+
+<!-- settings:end settings:ui.popups -->
 
 ### Action buttons { #action-buttons }
 
@@ -97,7 +101,7 @@ Add a `popup` block to a layer to turn its popups on.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `enabled` | `boolean` | `true` | Set `false` to turn the popup off but keep its config |
-| `trigger` | `"click" \| "hover"` | from `ui.popups` | Overrides the global trigger |
+| `trigger` | <code>"click" &#124; "hover"</code> | from `ui.popups` | Overrides the global trigger |
 | `position` | as `ui.popups.position` | from `ui.popups` | Overrides the global position |
 | `header` | `string` | layer name | Text of the bar along the top, with column placeholders (below) |
 | `title` | `string` | none | Column whose value is the popup's title |
@@ -164,8 +168,8 @@ Each template receives:
 | Prop | Type | Description |
 |---|---|---|
 | `feature` | `GeoJSON.Feature` | The clicked feature |
-| `fields` | `Record<string, string> \| null` | The layer's `fields`, or `null` to show every property |
-| `title` | `string \| undefined` | The title value (from `popup.title`) |
+| `fields` | <code>Record&lt;string, string&gt; &#124; null</code> | The layer's `fields`, or `null` to show every property |
+| `title` | <code>string &#124; undefined</code> | The title value (from `popup.title`) |
 | `layerId` / `layerName` | `string` | The feature's layer |
 
 Every new project ships three templates:
